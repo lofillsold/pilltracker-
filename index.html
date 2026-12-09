@@ -115,7 +115,7 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 }
 
 /* ============ VIEWS ============ */
-.view { animation: fadeIn 0.28s ease-out; }
+.view.animate-in { animation: fadeIn 0.28s ease-out; }
 
 /* ============ NAV HEADER ============ */
 .nav-header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 0; }
@@ -130,10 +130,8 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 .nav-btn-icon:active { background: var(--fill); transform: scale(0.9); }
 
 /* ============ GREETING ============ */
-.greeting-hero {
-  padding: 20px 4px 8px;
-  animation: greetingIn 0.4s ease-out;
-}
+.greeting-hero { padding: 20px 4px 8px; }
+.view.animate-in .greeting-hero { animation: greetingIn 0.4s ease-out; }
 .greeting-line { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .greeting-emoji-wrap {
   font-size: 28px; line-height: 1;
@@ -145,7 +143,8 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 
 /* ============ TODAY ============ */
 .today-hero { padding: 16px 0 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.progress-ring { position: relative; width: 140px; height: 140px; animation: slideUp 0.45s ease-out; }
+.progress-ring { position: relative; width: 140px; height: 140px; }
+.view.animate-in .progress-ring { animation: slideUp 0.45s ease-out; }
 .progress-ring svg { width: 100%; height: 100%; }
 .progress-ring circle.progress { transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1); }
 .progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
@@ -164,8 +163,8 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
   display: grid; grid-template-columns: repeat(7, 1fr);
   background: var(--card); border-radius: 14px; padding: 8px 4px;
   box-shadow: var(--shadow);
-  animation: slideUp 0.35s ease-out;
 }
+.view.animate-in .calendar-grid { animation: slideUp 0.35s ease-out; }
 .day {
   aspect-ratio: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px;
@@ -183,7 +182,8 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 .day.selected:not(.today) { background: var(--fill); }
 .day.selected:not(.today) .day-num { color: var(--blue); font-weight: 600; }
 .dots { display: flex; gap: 2px; height: 5px; }
-.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); animation: popIn 0.3s ease-out backwards; }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); }
+.view.animate-in .dot { animation: popIn 0.3s ease-out backwards; }
 .dot.done { background: var(--green); }
 .dot.missed { background: var(--red); }
 .day:nth-child(7n+1) .dot { animation-delay: 0ms; }
@@ -202,8 +202,8 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 .dose-item {
   display: flex; align-items: center; padding: 14px 16px; gap: 12px;
   cursor: pointer; border-bottom: 0.5px solid var(--separator);
-  animation: slideUp 0.3s ease-out backwards;
 }
+.view.animate-in .dose-item { animation: slideUp 0.3s ease-out backwards; }
 .dose-item:nth-child(1) { animation-delay: 0ms; }
 .dose-item:nth-child(2) { animation-delay: 40ms; }
 .dose-item:nth-child(3) { animation-delay: 80ms; }
@@ -233,9 +233,10 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 .med-card {
   display: flex; align-items: center; background: var(--card);
   border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
-  cursor: pointer; animation: slideUp 0.32s ease-out backwards;
+  cursor: pointer;
   transition: background-color 0.2s, transform 0.15s;
 }
+.view.animate-in .med-card { animation: slideUp 0.32s ease-out backwards; }
 .med-card:nth-child(1) { animation-delay: 0ms; }
 .med-card:nth-child(2) { animation-delay: 50ms; }
 .med-card:nth-child(3) { animation-delay: 100ms; }
@@ -254,14 +255,15 @@ body { min-height: 100vh; padding-bottom: calc(70px + env(safe-area-inset-bottom
 .empty-state {
   display: flex; flex-direction: column; align-items: center;
   padding: 60px 20px; text-align: center; gap: 8px;
-  animation: fadeIn 0.4s ease-out;
 }
+.view.animate-in .empty-state { animation: fadeIn 0.4s ease-out; }
 .empty-icon { font-size: 56px; margin-bottom: 8px; opacity: 0.6; animation: floatPill 3s ease-in-out infinite; }
 .empty-title { font-size: 17px; font-weight: 600; }
 .empty-sub { font-size: 14px; color: var(--text-3); max-width: 260px; }
 
 /* ============ SETTINGS ============ */
-.settings-section { margin-bottom: 24px; animation: slideUp 0.3s ease-out backwards; }
+.settings-section { margin-bottom: 24px; }
+.view.animate-in .settings-section { animation: slideUp 0.3s ease-out backwards; }
 .settings-section:nth-child(2) { animation-delay: 60ms; }
 .settings-section:nth-child(3) { animation-delay: 120ms; }
 .settings-section:nth-child(4) { animation-delay: 180ms; }
@@ -680,17 +682,21 @@ function saveWelcomeName() {
   setTimeout(() => {
     welcome.classList.add('hidden');
     welcome.style.opacity = '';
-    render();
+    render(true);
   }, 400);
 }
 
 // ============ RENDER ============
-function render() {
+function render(animate) {
   const app = document.getElementById('app');
   if (currentTab === 'calendar') app.innerHTML = renderCalendar();
   else if (currentTab === 'today') app.innerHTML = renderToday();
   else if (currentTab === 'meds') app.innerHTML = renderMeds();
   else if (currentTab === 'settings') app.innerHTML = renderSettings();
+  if (animate) {
+    const view = app.querySelector('.view');
+    if (view) view.classList.add('animate-in');
+  }
   document.querySelectorAll('#tabbar .tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === currentTab);
   });
@@ -920,7 +926,7 @@ function renderSettings() {
 }
 
 // ============ ACTIONS ============
-function switchTab(tab) { currentTab = tab; render(); window.scrollTo(0,0); }
+function switchTab(tab) { currentTab = tab; render(true); window.scrollTo(0,0); }
 function changeMonth(delta) { calendarDate.setMonth(calendarDate.getMonth() + delta); render(); }
 function goToday() { calendarDate = new Date(); calendarDate.setDate(1); selectedDate = new Date(); render(); }
 function selectDay(dateStr) {
@@ -1142,14 +1148,14 @@ function resetAll() {
   currentTab = 'today';
   _cachedGreeting = null;
   _cachedPeriod = null;
-  render();
+  render(true);
   showWelcomeIfNeeded();
 }
 
 // ============ INIT ============
 applyTheme();
 showWelcomeIfNeeded();
-render();
+render(true);
 
 // Enter на экране приветствия
 document.addEventListener('keydown', e => {
