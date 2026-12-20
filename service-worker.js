@@ -29,11 +29,31 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const action = e.action;
+  const data = e.notification.data || {};
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const client of list) {
-        if ('focus' in client) return client.focus();
+      const client = list.find(c => 'focus' in c);
+      if (action === 'snooze' && data.dateStr && data.doseKey) {
+        if (client) {
+          return client.focus().then(() => {
+            client.postMessage({
+              type: 'snooze-dose',
+              dateStr: data.dateStr,
+              doseKey: data.doseKey,
+              minutes: 15
+            });
+          });
+        }
+        if (self.clients.openWindow) {
+          const url = './?snooze_date=' + encodeURIComponent(data.dateStr) +
+            '&snooze_key=' + encodeURIComponent(data.doseKey) +
+            '&snooze_min=15';
+          return self.clients.openWindow(url);
+        }
+        return;
       }
+      if (client) return client.focus();
       if (self.clients.openWindow) return self.clients.openWindow('./');
     })
   );
