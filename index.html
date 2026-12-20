@@ -111,7 +111,8 @@ body.settings-open #tabbar { display: none; }
 .segment, .welcome-card, .welcome-input, .welcome-btn, .greeting-emoji-wrap,
 .color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
 .segment-btn, .color-grid-btn, .stats-banner, .med-pills-add,
-.prn-card, .prn-btn, .diary-card, .diary-add, .mood-btn, .notice-item {
+.prn-card, .prn-btn, .diary-card, .diary-add, .mood-btn, .notice-item,
+.heatmap-wrap, .hm-cell {
   transition: background-color 0.3s ease, color 0.3s ease,
               border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
 }
@@ -162,7 +163,6 @@ body.settings-open #tabbar { display: none; }
 .stats-banner:active { transform: scale(0.98); background: var(--fill); }
 .stats-banner-arrow { color: var(--text-3); font-size: 18px; flex-shrink: 0; }
 
-/* Notices */
 .notice-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .notice-item {
   display: flex; align-items: center; gap: 10px;
@@ -457,6 +457,30 @@ body.settings-open #tabbar { display: none; }
 .per-med-pct.mid { color: var(--orange); }
 .per-med-pct.bad { color: var(--red); }
 
+/* Heatmap */
+.heatmap-wrap {
+  background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+  padding: 14px; margin-bottom: 20px;
+}
+.heatmap-grid {
+  display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-columns: 1fr;
+  gap: 2px;
+}
+.hm-cell { aspect-ratio: 1; border-radius: 3px; cursor: pointer; }
+.hm-cell:active { transform: scale(0.82); }
+.hm-future { background: transparent; cursor: default; }
+.hm-none { background: var(--fill); }
+.hm-prn { background: var(--blue); opacity: 0.35; }
+.hm-miss { background: var(--red); opacity: 0.35; }
+.hm-1 { background: var(--green); opacity: 0.3; }
+.hm-2 { background: var(--green); opacity: 0.6; }
+.hm-3 { background: var(--green); }
+.hm-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; font-size: 11px; color: var(--text-3); }
+.hm-leg { display: inline-flex; align-items: center; gap: 4px; }
+.hm-sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
 /* ============ TAB BAR ============ */
 #tabbar {
   position: fixed; bottom: 0; left: 0; right: 0;
@@ -675,6 +699,32 @@ body.settings-open #tabbar { display: none; }
 }
 .welcome-btn:active { transform: scale(0.97); opacity: 0.9; }
 .welcome-btn:disabled { opacity: 0.5; }
+
+/* ============ PRINT ============ */
+#print-root { display: none; }
+@media print {
+  html, body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  body > *:not(#print-root) { display: none !important; }
+  #print-root { display: block !important; font-size: 12px; line-height: 1.45; color: #000; }
+  #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pr-title { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+  .pr-sub { font-size: 12px; color: #444; margin-bottom: 14px; }
+  .pr-section { margin-bottom: 16px; }
+  .pr-section h2 { font-size: 14px; font-weight: 700; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid #999; }
+  .pr-summary { display: flex; gap: 10px; margin-bottom: 16px; }
+  .pr-sum-card { flex: 1; border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; text-align: center; }
+  .pr-sum-val { font-size: 18px; font-weight: 700; }
+  .pr-sum-label { font-size: 10px; color: #555; margin-top: 2px; }
+  .pr-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .pr-table th, .pr-table td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+  .pr-table th { background: #eee; font-weight: 600; }
+  .pr-table tr { page-break-inside: avoid; }
+  .pr-table thead { display: table-header-group; }
+  .pr-muted { color: #666; font-size: 11px; }
+  .pr-status-miss { color: #b00; font-weight: 600; }
+  .pr-status-ok { color: #060; font-weight: 600; }
+  .pr-foot { margin-top: 18px; font-size: 10px; color: #666; border-top: 1px solid #ccc; padding-top: 6px; }
+}
 </style>
 </head>
 <body>
@@ -723,6 +773,7 @@ body.settings-open #tabbar { display: none; }
 <div id="modal-backdrop" onclick="closeModal()"></div>
 <div id="modal"></div>
 <div id="toast" class="toast"></div>
+<div id="print-root"></div>
 
 <script>
 // ============ STATE ============
@@ -1595,7 +1646,6 @@ function renderPrnSection(date) {
     html += '</div>';
   }
 
-  // Entries for today from archived/deleted meds, or entries for past dates
   const shownIds = new Set(isToday ? activePrn.map(m => m.id) : []);
   const otherEntries = entries.filter(e => !shownIds.has(e.medId));
   if (otherEntries.length > 0) {
@@ -1778,6 +1828,64 @@ function renderWeekChart() {
   return '<div class="week-chart">' + cols + '</div>';
 }
 
+function renderHeatmap() {
+  const WEEKS = 26;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(today);
+  start.setDate(start.getDate() - dayMon0(today) - (WEEKS - 1) * 7);
+
+  let cells = '';
+  for (let w = 0; w < WEEKS; w++) {
+    for (let d = 0; d < 7; d++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + w * 7 + d);
+      const ds = fmt(date);
+      if (date > today) {
+        cells += '<div class="hm-cell hm-future"></div>';
+        continue;
+      }
+      const doses = getDosesForDate(date);
+      const total = doses.length;
+      const taken = doses.filter(x => x.taken).length;
+      const prnCount = getPrnIntakesForDate(ds).length;
+      let cls = 'hm-none';
+      if (total > 0) {
+        const ratio = taken / total;
+        if (ratio === 0) cls = 'hm-miss';
+        else if (ratio < 0.5) cls = 'hm-1';
+        else if (ratio < 1) cls = 'hm-2';
+        else cls = 'hm-3';
+      } else if (prnCount > 0) {
+        cls = 'hm-prn';
+      }
+      cells += '<div class="hm-cell ' + cls + '" onclick="jumpToDay(\'' + ds + '\')" title="' + ds + '"></div>';
+    }
+  }
+
+  const legend =
+    '<div class="hm-legend">' +
+      '<span class="hm-leg"><span class="hm-sq hm-none"></span>нет приёмов</span>' +
+      '<span class="hm-leg"><span class="hm-sq hm-miss"></span>пропуск</span>' +
+      '<span class="hm-leg"><span class="hm-sq hm-2"></span>частично</span>' +
+      '<span class="hm-leg"><span class="hm-sq hm-3"></span>всё принято</span>' +
+      '<span class="hm-leg"><span class="hm-sq hm-prn"></span>по потребности</span>' +
+    '</div>';
+
+  return '<div class="heatmap-wrap"><div class="heatmap-grid">' + cells + '</div>' + legend + '</div>';
+}
+
+function jumpToDay(dateStr) {
+  const parts = dateStr.split('-').map(Number);
+  selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  calendarDate = new Date(parts[0], parts[1] - 1, 1);
+  state.settings.selectedDate = dateStr;
+  save();
+  historyView = 'calendar';
+  currentTab = 'history';
+  render(true);
+  window.scrollTo(0, 0);
+}
+
 function renderPrnStats() {
   const today = new Date(); today.setHours(0,0,0,0);
   const rows = [];
@@ -1852,6 +1960,9 @@ function renderStatsContent() {
 
   html += '<div class="section-header" style="padding-top:8px">Последние 7 дней</div>';
   html += renderWeekChart();
+
+  html += '<div class="section-header">Активность (6 месяцев)</div>';
+  html += renderHeatmap();
 
   if (s.perMed.length > 0) {
     html += '<div class="section-header">По лекарствам (30 дней)</div>';
@@ -2036,8 +2147,9 @@ function renderSettings() {
     '<div class="settings-section">' +
       '<div class="section-header">Данные</div>' +
       '<div class="settings-group">' +
+        '<button class="settings-row" onclick="openReportModal()"><span>Отчёт для врача (PDF)</span><span class="chevron">›</span></button>' +
         '<button class="settings-row" onclick="exportData()"><span>Экспорт в JSON</span><span class="chevron">›</span></button>' +
-        '<button class="settings-row" onclick="exportCSV()"><span>Экспорт в CSV (для врача)</span><span class="chevron">›</span></button>' +
+        '<button class="settings-row" onclick="exportCSV()"><span>Экспорт в CSV</span><span class="chevron">›</span></button>' +
         '<button class="settings-row" onclick="document.getElementById(\'import-file\').click()"><span>Импорт из JSON</span><span class="chevron">›</span></button>' +
         '<input type="file" id="import-file" accept="application/json" style="display:none" onchange="importData(this)">' +
       '</div>' +
@@ -2742,6 +2854,192 @@ function clearDiary(dateStr) {
   save();
   closeModal();
   render();
+}
+
+// ============ REPORT (PDF) ============
+function openReportModal() {
+  const end = todayStr();
+  const start = fmt(new Date(Date.now() - 29 * 86400000));
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Отчёт для врача</div>' +
+      '<button class="modal-save" onclick="generateReport()">PDF</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="form-section">' +
+        '<label class="form-label">Период</label>' +
+        '<div class="preset-btns">' +
+          '<button class="preset-btn" onclick="setReportPreset(7)">7 дней</button>' +
+          '<button class="preset-btn" onclick="setReportPreset(30)">30 дней</button>' +
+          '<button class="preset-btn" onclick="setReportPreset(90)">90 дней</button>' +
+          '<button class="preset-btn" onclick="setReportThisMonth()">Этот месяц</button>' +
+        '</div>' +
+        '<div class="form-row-2">' +
+          '<div><label class="form-label form-label-sm">С</label><input class="form-input" type="date" id="r-start" value="' + start + '"></div>' +
+          '<div><label class="form-label form-label-sm">По</label><input class="form-input" type="date" id="r-end" value="' + end + '"></div>' +
+        '</div>' +
+        '<div class="form-hint">Откроется системное окно печати — выберите «Сохранить в PDF» или отправьте на печать.</div>' +
+      '</div>' +
+    '</div>';
+  openModal();
+}
+
+function setReportPreset(days) {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - (days - 1));
+  const sEl = document.getElementById('r-start');
+  const eEl = document.getElementById('r-end');
+  if (sEl) sEl.value = fmt(start);
+  if (eEl) eEl.value = fmt(end);
+}
+
+function setReportThisMonth() {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  const sEl = document.getElementById('r-start');
+  const eEl = document.getElementById('r-end');
+  if (sEl) sEl.value = fmt(first);
+  if (eEl) eEl.value = fmt(now);
+}
+
+function generateReport() {
+  const sEl = document.getElementById('r-start');
+  const eEl = document.getElementById('r-end');
+  const s = sEl ? sEl.value : '';
+  const e = eEl ? eEl.value : '';
+  if (!s || !e) { alert('Выберите период'); return; }
+  if (s > e) { alert('Дата начала должна быть раньше даты окончания'); return; }
+  closeModal();
+  buildAndPrintReport(s, e);
+}
+
+function buildAndPrintReport(startStr, endStr) {
+  const root = document.getElementById('print-root');
+  const startDate = new Date(startStr + 'T00:00:00');
+  const endDate = new Date(endStr + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayS = fmt(today);
+
+  let totalDoses = 0, takenDoses = 0;
+  let prnCount = 0;
+  let diaryCount = 0;
+  const schedRows = [];
+  const prnRows = [];
+  const diaryRows = [];
+
+  const cur = new Date(startDate);
+  while (cur <= endDate) {
+    const ds = fmt(cur);
+    const isPast = cur < today;
+    const isFuture = cur > today;
+    const dateLabel = cur.toLocaleDateString('ru-RU');
+
+    if (!isFuture) {
+      const doses = getDosesForDate(cur);
+      for (const dose of doses) {
+        totalDoses++;
+        if (dose.taken) takenDoses++;
+        let status;
+        if (dose.taken) status = '<span class="pr-status-ok">Принято</span>';
+        else if (isPast) status = '<span class="pr-status-miss">Пропущено</span>';
+        else status = 'Не отмечено';
+        schedRows.push([
+          dateLabel,
+          dose.time,
+          escapeHtml(dose.med.name),
+          escapeHtml(dose.med.dosage || ''),
+          status
+        ]);
+      }
+      const prns = getPrnIntakesForDate(ds);
+      for (const en of prns) {
+        const med = state.medications.find(m => m.id === en.medId);
+        if (!med) continue;
+        prnCount++;
+        prnRows.push([dateLabel, en.time, escapeHtml(med.name), escapeHtml(med.dosage || '')]);
+      }
+    }
+
+    const de = state.diary && state.diary[ds];
+    if (de && Object.keys(de).length > 0) {
+      diaryCount++;
+      const bp = (de.systolic && de.diastolic) ? (de.systolic + '/' + de.diastolic) : (de.systolic || de.diastolic || '');
+      diaryRows.push([
+        dateLabel,
+        de.mood ? MOOD_EMOJIS[de.mood - 1] : '',
+        bp,
+        de.pulse ? String(de.pulse) : '',
+        de.temp != null ? String(de.temp) : '',
+        escapeHtml(de.note || '')
+      ]);
+    }
+
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  const pct = totalDoses > 0 ? Math.round(takenDoses / totalDoses * 100) : 0;
+  const patient = escapeHtml(state.settings.userName || '—');
+  const periodText = startDate.toLocaleDateString('ru-RU') + ' – ' + endDate.toLocaleDateString('ru-RU');
+
+  let medsRows = '';
+  for (const med of state.medications) {
+    const mealLabel = MEAL_LABELS[med.meal || 'none'] || '—';
+    let mode;
+    if (med.prn) {
+      mode = 'По потребности' + (med.prnInterval ? ' (не чаще 1 раза в ' + formatInterval(med.prnInterval) + ')' : '');
+    } else {
+      const sch = med.schedule;
+      const daysStr = sch.days.length === 7 ? 'каждый день' : sch.days.map(d => WEEKDAYS[d]).join(', ');
+      mode = daysStr + '; ' + sch.times.join(', ');
+      if (sch.cycle && sch.cycle.onDays > 0) {
+        mode += '; цикл ' + sch.cycle.onDays + '/' + (sch.cycle.offDays || 0);
+      }
+      if (sch.startDate || sch.endDate) {
+        mode += '; курс ' + (sch.startDate ? formatShortDate(sch.startDate) : '…') +
+          ' – ' + (sch.endDate ? formatShortDate(sch.endDate) : '…');
+      }
+    }
+    medsRows += '<tr><td>' + escapeHtml(med.name) + '</td><td>' + escapeHtml(med.dosage || '—') +
+      '</td><td>' + escapeHtml(mealLabel) + '</td><td>' + escapeHtml(mode) + '</td></tr>';
+  }
+  if (!medsRows) medsRows = '<tr><td colspan="4" class="pr-muted">Нет лекарств</td></tr>';
+
+  function tableHtml(headers, rows, emptyText) {
+    if (rows.length === 0) return '<div class="pr-muted">' + emptyText + '</div>';
+    let h = '<table class="pr-table"><thead><tr>' + headers.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>';
+    for (const r of rows) {
+      h += '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+    }
+    h += '</tbody></table>';
+    return h;
+  }
+
+  root.innerHTML =
+    '<div class="pr-title">Отчёт о приёме лекарств</div>' +
+    '<div class="pr-sub">Пациент: ' + patient +
+      ' · Период: ' + periodText +
+      ' · Сформирован: ' + new Date().toLocaleDateString('ru-RU') + '</div>' +
+    '<div class="pr-summary">' +
+      '<div class="pr-sum-card"><div class="pr-sum-val">' + pct + '%</div><div class="pr-sum-label">выполнено приёмов по расписанию (' + takenDoses + ' из ' + totalDoses + ')</div></div>' +
+      '<div class="pr-sum-card"><div class="pr-sum-val">' + prnCount + '</div><div class="pr-sum-label">приёмов по потребности</div></div>' +
+      '<div class="pr-sum-card"><div class="pr-sum-val">' + diaryCount + '</div><div class="pr-sum-label">записей дневника</div></div>' +
+    '</div>' +
+    '<div class="pr-section"><h2>Лекарства</h2>' +
+      '<table class="pr-table"><thead><tr><th>Название</th><th>Дозировка</th><th>Приём пищи</th><th>Режим</th></tr></thead><tbody>' + medsRows + '</tbody></table>' +
+    '</div>' +
+    '<div class="pr-section"><h2>Приёмы по расписанию</h2>' +
+      tableHtml(['Дата','Время','Лекарство','Дозировка','Статус'], schedRows, 'Нет приёмов за период') +
+    '</div>' +
+    (prnRows.length ? '<div class="pr-section"><h2>Приёмы по потребности</h2>' +
+      tableHtml(['Дата','Время','Лекарство','Дозировка'], prnRows, '') + '</div>' : '') +
+    (diaryRows.length ? '<div class="pr-section"><h2>Дневник самочувствия</h2>' +
+      tableHtml(['Дата','Самочувствие','АД','Пульс','Температура','Заметка'], diaryRows, '') + '</div>' : '') +
+    '<div class="pr-foot">Данные введены пользователем в приложении «Таблетки». Отчёт носит информационный характер и не является медицинским заключением.</div>';
+
+  window.print();
 }
 
 // ============ NOTIFICATIONS ============
