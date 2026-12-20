@@ -19,7 +19,10 @@
   --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
   --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
   --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
-  --today-bg: rgba(0,122,255,0.14);
+  --accent: #007AFF;
+  --accent-text: #FFFFFF;
+  --accent-link: #007AFF;
+  --accent-soft: rgba(0,122,255,0.14);
   --theme-color: #F2F2F7;
 }
 :root[data-theme="light"] {
@@ -28,7 +31,6 @@
   --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
   --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
   --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
-  --today-bg: rgba(0,122,255,0.14);
   --theme-color: #F2F2F7;
 }
 :root[data-theme="dark"] {
@@ -37,7 +39,6 @@
   --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
   --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
   --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
-  --today-bg: rgba(10,132,255,0.25);
   --theme-color: #000000;
 }
 @media (prefers-color-scheme: dark) {
@@ -47,7 +48,6 @@
     --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
     --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
     --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
-    --today-bg: rgba(10,132,255,0.25);
     --theme-color: #000000;
   }
 }
@@ -67,6 +67,13 @@
   0% { transform: scale(0) rotate(-30deg); }
   60% { transform: scale(1.25) rotate(5deg); }
   100% { transform: scale(1) rotate(0); }
+}
+@keyframes fillPop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes checkDraw {
+  to { stroke-dashoffset: 0; }
 }
 @keyframes welcomeIn {
   from { opacity: 0; transform: translateY(30px) scale(0.97); }
@@ -108,7 +115,8 @@ body.settings-open #tabbar { display: none; }
 .color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
 .segment-btn, .color-grid-btn, .stats-banner, .med-pills-add,
 .prn-card, .prn-btn, .notice-item, .heatmap-wrap, .hm-cell,
-.month-title-btn, .picker-item, .empty-btn, .snooze-btn, .mark-all-link {
+.month-title-btn, .picker-item, .empty-btn, .snooze-btn, .mark-all-link,
+.accent-preview-btn, .accent-preview-link {
   transition: background-color 0.3s ease, color 0.3s ease,
               border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
 }
@@ -121,7 +129,7 @@ body.settings-open #tabbar { display: none; }
 .nav-left, .nav-right { min-width: 80px; display: flex; }
 .nav-right { justify-content: flex-end; }
 .nav-btn-text, .nav-btn-icon {
-  background: none; border: none; color: var(--blue);
+  background: none; border: none; color: var(--accent-link);
   font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px;
 }
 .nav-btn-icon { font-size: 22px; font-weight: 400; line-height: 1; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
@@ -144,9 +152,20 @@ body.settings-open #tabbar { display: none; }
 .progress-ring { position: relative; width: 140px; height: 140px; }
 .view.animate-in .progress-ring { animation: slideUp 0.45s ease-out; }
 .progress-ring svg { width: 100%; height: 100%; }
-.progress-ring circle.progress { transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1); }
+.progress-ring circle.progress { transition: stroke-dashoffset 0.55s cubic-bezier(0.4,0,0.2,1); }
 .progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
 .progress-label span { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
+.progress-label-complete { padding: 0; }
+.progress-check {
+  width: 54px; height: 54px;
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+  animation: checkDraw 0.5s ease-out 0.2s forwards;
+}
+.today-complete-label {
+  font-size: 14px; font-weight: 600; color: var(--green);
+  animation: fadeIn 0.35s ease-out 0.55s both;
+}
 
 .stats-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -184,7 +203,7 @@ body.settings-open #tabbar { display: none; }
 }
 .month-title-btn:active { background: var(--fill); }
 .month-title-arrow { font-size: 13px; opacity: 0.55; font-weight: 500; }
-.month-btn { background: none; border: none; color: var(--blue); font-size: 28px; padding: 0 12px; cursor: pointer; font-family: inherit; transition: transform 0.15s; }
+.month-btn { background: none; border: none; color: var(--accent-link); font-size: 28px; padding: 0 12px; cursor: pointer; font-family: inherit; transition: transform 0.15s; }
 .month-btn:active { transform: scale(0.85); }
 
 /* ============ CALENDAR ============ */
@@ -209,20 +228,20 @@ body.settings-open #tabbar { display: none; }
   font-size: 16px; font-weight: 500; color: var(--text);
   width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
 }
-.day.today { background: var(--today-bg); }
-.day.today .day-num { color: var(--blue); font-weight: 700; }
+.day.today { background: var(--accent-soft); }
+.day.today .day-num { color: var(--accent-link); font-weight: 700; }
 .day.selected:not(.today) { background: var(--fill); }
-.day.selected:not(.today) .day-num { color: var(--blue); font-weight: 600; }
-.day.today.selected { background: var(--blue); }
-.day.today.selected .day-num { color: #fff; }
+.day.selected:not(.today) .day-num { color: var(--accent-link); font-weight: 600; }
+.day.today.selected { background: var(--accent); }
+.day.today.selected .day-num { color: var(--accent-text); }
 .day.today.selected .dot { background: rgba(255,255,255,0.45); }
 .day.today.selected .dot.done { background: #fff; }
 .day.today.selected .dot.missed { background: #FFC7C2; }
-.day.today.selected .dot.prn { background: #B3D9FF; }
+.day.today.selected .dot.prn { background: rgba(255,255,255,0.55); }
 
 .dots { display: flex; gap: 2px; height: 5px; }
 .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); }
-.dot.prn { background: var(--blue); }
+.dot.prn { background: var(--accent); }
 .view.animate-in .dot { animation: popIn 0.3s ease-out backwards; }
 .dot.done { background: var(--green); }
 .dot.missed { background: var(--red); }
@@ -243,7 +262,7 @@ body.settings-open #tabbar { display: none; }
 }
 .day-progress-text { font-size: 15px; color: var(--text-3); }
 .mark-all-link {
-  background: none; border: none; color: var(--blue);
+  background: none; border: none; color: var(--accent-link);
   font-family: inherit; font-size: 14px; font-weight: 500;
   cursor: pointer; padding: 2px 0; flex-shrink: 0;
 }
@@ -272,17 +291,52 @@ body.settings-open #tabbar { display: none; }
 .dose-name { font-size: 16px; font-weight: 500; margin-bottom: 2px; transition: text-decoration 0.2s; }
 .dose-item.done .dose-name { text-decoration: line-through; }
 .dose-time { font-size: 13px; color: var(--text-3); }
+
 .dose-check {
+  position: relative;
   width: 26px; height: 26px; border-radius: 50%;
   border: 1.5px solid var(--separator);
   display: flex; align-items: center; justify-content: center;
   color: white; font-weight: 600; font-size: 14px; flex-shrink: 0;
-  transition: all 0.2s ease;
+  background: transparent;
+  transition: border-color 0.25s ease;
 }
-.dose-item.done .dose-check { background: var(--green); border-color: var(--green); }
-.dose-item.just-toggled .dose-check { animation: checkPop 0.4s cubic-bezier(0.5,1.8,0.5,1); }
+.dose-check::before {
+  content: '';
+  position: absolute; inset: -1.5px; border-radius: 50%;
+  background: var(--green);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  z-index: 0;
+}
+.dose-check-mark {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.18s ease, opacity 0.15s ease;
+}
+.dose-item.done .dose-check { border-color: var(--green); }
+.dose-item.done .dose-check::before { transform: scale(1); opacity: 1; }
+.dose-item.done .dose-check-mark { transform: scale(1); opacity: 1; transition-delay: 0.16s; }
+
+.dose-item.just-toggled .dose-check-mark {
+  animation: checkPop 0.4s cubic-bezier(0.5, 1.8, 0.5, 1) 0.1s both;
+}
+
+.dose-item.stagger-fill .dose-check::before {
+  animation: fillPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+.dose-item.stagger-fill .dose-check-mark {
+  animation: checkPop 0.38s cubic-bezier(0.5, 1.8, 0.5, 1) both;
+  animation-delay: calc(var(--stagger-delay, 0ms) + 140ms);
+}
+
 .snooze-btn {
-  background: none; border: none; color: var(--blue);
+  background: none; border: none; color: var(--accent-link);
   font-family: inherit; font-size: 12px; font-weight: 500;
   padding: 4px 6px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
 }
@@ -310,8 +364,8 @@ body.settings-open #tabbar { display: none; }
 .prn-entry-del:active { color: var(--red); }
 .prn-btn {
   padding: 8px 12px; border-radius: 10px; border: none;
-  background: var(--blue); color: white; font-family: inherit;
-  font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  background: var(--accent); color: var(--accent-text);
+  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
   transition: transform 0.15s, opacity 0.2s;
 }
 .prn-btn:active { transform: scale(0.94); opacity: 0.9; }
@@ -344,7 +398,7 @@ body.settings-open #tabbar { display: none; }
 .med-pills.low { color: var(--red); font-weight: 600; }
 .med-pills-add {
   width: 28px; height: 28px; border-radius: 50%; border: none;
-  background: var(--fill); color: var(--blue);
+  background: var(--fill); color: var(--accent-link);
   font-size: 20px; font-weight: 500; line-height: 1;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0;
@@ -359,7 +413,7 @@ body.settings-open #tabbar { display: none; }
   overflow: hidden; margin-top: 5px;
 }
 .course-progress-fill {
-  height: 100%; background: var(--blue); border-radius: 2px;
+  height: 100%; background: var(--accent); border-radius: 2px;
   transition: width 0.3s ease;
 }
 .med-expiry { font-size: 12px; margin-top: 3px; }
@@ -389,7 +443,7 @@ body.settings-open #tabbar { display: none; }
 .empty-sub { font-size: 14px; color: var(--text-3); max-width: 260px; }
 .empty-btn {
   margin-top: 10px; padding: 12px 20px; border: none; border-radius: 12px;
-  background: var(--blue); color: #fff; font-family: inherit;
+  background: var(--accent); color: var(--accent-text); font-family: inherit;
   font-size: 15px; font-weight: 600; cursor: pointer;
 }
 .empty-btn:active { transform: scale(0.97); opacity: 0.9; }
@@ -412,7 +466,7 @@ body.settings-open #tabbar { display: none; }
 .settings-row:last-child { border-bottom: none; }
 .settings-row:active { background: var(--fill); }
 .settings-row.danger { color: var(--red); }
-.settings-row .check { color: var(--blue); font-weight: 600; }
+.settings-row .check { color: var(--accent-link); font-weight: 600; }
 .chevron { color: var(--text-3); font-size: 20px; font-weight: 300; }
 .settings-value { color: var(--text-3); font-size: 15px; }
 .settings-footer { text-align: center; font-size: 13px; color: var(--text-3); padding: 8px 20px; line-height: 1.5; }
@@ -422,7 +476,7 @@ body.settings-open #tabbar { display: none; }
   background: var(--fill-2); border-radius: 15px; cursor: pointer;
   transition: background-color 0.25s ease;
 }
-.switch.on { background: var(--green); }
+.switch.on { background: var(--accent); }
 .switch::after {
   content: ''; position: absolute; top: 2px; left: 2px;
   width: 26px; height: 26px; background: white; border-radius: 50%;
@@ -437,7 +491,7 @@ body.settings-open #tabbar { display: none; }
   flex: 1; background: var(--card); border-radius: 14px;
   padding: 16px 12px; text-align: center; box-shadow: var(--shadow);
 }
-.stat-value { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1.1; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--accent-link); line-height: 1.1; }
 .stat-value.green { color: var(--green); }
 .stat-label { font-size: 12px; color: var(--text-3); margin-top: 4px; }
 .week-chart {
@@ -452,7 +506,7 @@ body.settings-open #tabbar { display: none; }
 .week-bar.full { background: var(--green); }
 .week-bar.partial { background: var(--green); opacity: 0.45; }
 .week-label { font-size: 10px; color: var(--text-3); font-weight: 500; }
-.week-label.today { color: var(--blue); font-weight: 700; }
+.week-label.today { color: var(--accent-link); font-weight: 700; }
 .per-med-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 12px 16px; border-bottom: 0.5px solid var(--separator);
@@ -490,7 +544,7 @@ body.settings-open #tabbar { display: none; }
 .hm-cell:active { transform: scale(0.82); }
 .hm-future { background: transparent; cursor: default; }
 .hm-none { background: var(--fill); }
-.hm-prn { background: var(--blue); opacity: 0.35; }
+.hm-prn { background: var(--accent); opacity: 0.35; }
 .hm-miss { background: var(--red); opacity: 0.35; }
 .hm-1 { background: var(--green); opacity: 0.3; }
 .hm-2 { background: var(--green); opacity: 0.6; }
@@ -516,7 +570,7 @@ body.settings-open #tabbar { display: none; }
   transition: color 0.2s ease, transform 0.15s ease;
 }
 .tab:active { transform: scale(0.92); }
-.tab.active { color: var(--blue); }
+.tab.active { color: var(--accent-link); }
 .tab.active .tab-icon { animation: popIn 0.35s ease-out; }
 .tab-icon { width: 26px; height: 26px; }
 .tab-badge {
@@ -546,9 +600,8 @@ body.settings-open #tabbar { display: none; }
 .modal-handle { width: 36px; height: 5px; background: var(--separator); border-radius: 3px; margin: 8px auto 4px; }
 .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; border-bottom: 0.5px solid var(--separator); }
 .modal-title { font-size: 17px; font-weight: 600; }
-.modal-cancel, .modal-save { background: none; border: none; font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px; }
-.modal-cancel { color: var(--blue); }
-.modal-save { color: var(--blue); font-weight: 600; }
+.modal-cancel, .modal-save { background: none; border: none; font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px; color: var(--accent-link); }
+.modal-save { font-weight: 600; }
 .modal-body { padding: 16px; }
 .form-section { margin-bottom: 20px; }
 .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
@@ -587,19 +640,12 @@ body.settings-open #tabbar { display: none; }
 }
 .color-grid-btn.selected { border-color: var(--text); transform: scale(1.1); }
 .color-grid-btn:active { transform: scale(0.9); }
-.color-grid-btn-custom {
-  position: relative; overflow: hidden;
-  background: conic-gradient(from 0deg, #FF3B30, #FF9500, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30);
-}
-.color-grid-btn-custom input {
-  position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer;
-}
 
 .day-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .chip { flex: 1; min-width: 40px; padding: 10px 6px; border-radius: 10px; border: none; background: var(--fill); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 0.2s, color 0.2s, transform 0.15s; }
 .chip:active { transform: scale(0.92); }
-.chip.active { background: var(--blue); color: white; }
-.link-btn { background: none; border: none; color: var(--blue); font-size: 14px; font-family: inherit; cursor: pointer; padding: 4px 0; }
+.chip.active { background: var(--accent); color: var(--accent-text); }
+.link-btn { background: none; border: none; color: var(--accent-link); font-size: 14px; font-family: inherit; cursor: pointer; padding: 4px 0; }
 
 .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .preset-btn {
@@ -608,7 +654,7 @@ body.settings-open #tabbar { display: none; }
   font-size: 13px; font-weight: 500; cursor: pointer;
   transition: background-color 0.15s, transform 0.15s, color 0.2s;
 }
-.preset-btn.active { background: var(--blue); color: white; }
+.preset-btn.active { background: var(--accent); color: var(--accent-text); }
 .preset-btn:active { transform: scale(0.94); }
 
 .time-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
@@ -628,8 +674,8 @@ body.settings-open #tabbar { display: none; }
   transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .segment-btn.active {
-  background: var(--card); color: var(--text);
-  font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  background: var(--accent); color: var(--accent-text);
+  font-weight: 600;
 }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .form-row-2 .form-input { font-size: 15px; padding: 10px 12px; }
@@ -638,7 +684,7 @@ body.settings-open #tabbar { display: none; }
   padding: 12px 0; cursor: pointer; font-size: 15px; user-select: none;
 }
 .form-check-row input[type="checkbox"] {
-  width: 22px; height: 22px; accent-color: var(--blue); cursor: pointer;
+  width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer;
   flex-shrink: 0;
 }
 .form-sub {
@@ -666,7 +712,7 @@ body.settings-open #tabbar { display: none; }
   font-family: inherit; font-size: 15px; text-align: center;
   cursor: pointer; scroll-snap-align: center;
 }
-.picker-item.active { background: var(--blue); color: #fff; font-weight: 600; }
+.picker-item.active { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 
 .archive-notice {
   padding: 12px 14px; margin-bottom: 16px;
@@ -675,7 +721,7 @@ body.settings-open #tabbar { display: none; }
 }
 .unarchive-btn {
   width: 100%; padding: 14px; margin-bottom: 8px;
-  background: var(--blue); color: white; border: none; border-radius: 10px;
+  background: var(--accent); color: var(--accent-text); border: none; border-radius: 10px;
   font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer;
   transition: background-color 0.2s, transform 0.15s;
 }
@@ -683,6 +729,37 @@ body.settings-open #tabbar { display: none; }
 
 .delete-btn { width: 100%; padding: 14px; background: none; border: none; color: var(--red); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer; border-radius: 10px; margin-top: 8px; transition: background-color 0.2s; }
 .delete-btn:active { background: var(--fill); }
+
+/* Accent picker preview */
+.accent-preview {
+  background: var(--fill); border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.accent-preview-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.accent-preview-label { font-size: 13px; color: var(--text-3); }
+.accent-preview-btn {
+  padding: 8px 16px; border: none; border-radius: 10px;
+  background: var(--accent); color: var(--accent-text);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  pointer-events: none;
+}
+.accent-preview-link {
+  color: var(--accent-link); font-size: 15px; font-weight: 500;
+}
+.accent-preview-chip {
+  display: inline-block; padding: 4px 10px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-link);
+  font-size: 13px; font-weight: 600;
+}
+.accent-reset-btn {
+  width: 100%; padding: 12px; margin-top: 16px;
+  background: var(--fill); color: var(--text); border: none; border-radius: 10px;
+  font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.accent-reset-btn:active { background: var(--fill-2); transform: scale(0.98); }
 
 /* ============ TOAST ============ */
 .toast {
@@ -726,7 +803,7 @@ body.settings-open #tabbar { display: none; }
 .welcome-input:focus { box-shadow: 0 0 0 3px rgba(0,122,255,0.25), var(--shadow); }
 .welcome-btn {
   width: 100%; padding: 16px; font-size: 17px; font-weight: 600;
-  font-family: inherit; color: white; background: var(--blue);
+  font-family: inherit; color: var(--accent-text); background: var(--accent);
   border: none; border-radius: 14px; cursor: pointer;
   transition: transform 0.15s, opacity 0.2s;
 }
@@ -833,6 +910,7 @@ const EXTENDED_COLORS = [
   '#7B2CBF','#5A189A','#7209B7','#B5179E','#8338EC','#FF85A1',
   '#F72585','#A0522D','#8B4513','#6B7280','#374151','#4B5563'
 ].filter(c => !COLORS.includes(c));
+const DEFAULT_ACCENT = '#007AFF';
 const TAB_ORDER = ['today','history','meds'];
 const MEAL_LABELS = { none: '', empty: 'Натощак', before: 'До еды', with: 'С едой', after: 'После еды' };
 
@@ -909,12 +987,92 @@ function buzz() {
   try { if (navigator.vibrate) navigator.vibrate(8); } catch(e) {}
 }
 
+// ============ ACCENT COLOR ============
+function hexToRgb(hex) {
+  hex = String(hex || '').trim().replace('#','');
+  if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return { r: 0, g: 122, b: 255 };
+  return {
+    r: parseInt(hex.slice(0,2), 16),
+    g: parseInt(hex.slice(2,4), 16),
+    b: parseInt(hex.slice(4,6), 16)
+  };
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => {
+    const v = Math.max(0, Math.min(255, Math.round(x)));
+    return v.toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+function luminance(r, g, b) {
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+function isDarkThemeActive() {
+  const theme = state.settings.theme || 'auto';
+  if (theme === 'dark') return true;
+  if (theme === 'light') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyAccent() {
+  const base = state.settings.accent || DEFAULT_ACCENT;
+  const { r, g, b } = hexToRgb(base);
+  const L = luminance(r, g, b);
+  const dark = isDarkThemeActive();
+
+  let fr = r, fg = g, fb = b;
+  if (dark && L < 0.30) {
+    const mix = 0.32;
+    fr = r + (255 - r) * mix;
+    fg = g + (255 - g) * mix;
+    fb = b + (255 - b) * mix;
+  } else if (!dark && L > 0.82) {
+    const mix = 0.28;
+    fr = r * (1 - mix);
+    fg = g * (1 - mix);
+    fb = b * (1 - mix);
+  }
+  const accentFill = rgbToHex(fr, fg, fb);
+  const fillL = luminance(fr, fg, fb);
+  const accentText = fillL > 0.55 ? '#000000' : '#FFFFFF';
+
+  let lr = r, lg = g, lb = b;
+  if (!dark) {
+    if (L > 0.52) {
+      const mix = Math.min(0.58, (L - 0.48) * 1.7);
+      lr = r * (1 - mix);
+      lg = g * (1 - mix);
+      lb = b * (1 - mix);
+    }
+  } else {
+    if (L < 0.44) {
+      const mix = Math.min(0.58, (0.48 - L) * 1.7);
+      lr = r + (255 - r) * mix;
+      lg = g + (255 - g) * mix;
+      lb = b + (255 - b) * mix;
+    }
+  }
+  const accentLink = rgbToHex(lr, lg, lb);
+
+  const softAlpha = dark ? 0.30 : 0.14;
+  const accentSoft = `rgba(${Math.round(fr)},${Math.round(fg)},${Math.round(fb)},${softAlpha})`;
+
+  const root = document.documentElement;
+  root.style.setProperty('--accent', accentFill);
+  root.style.setProperty('--accent-text', accentText);
+  root.style.setProperty('--accent-link', accentLink);
+  root.style.setProperty('--accent-soft', accentSoft);
+}
+
 // ============ MIGRATIONS ============
 function runMigrations() {
   let changed = false;
 
-  if (state.settings.theme === 'pink' || (state.settings.theme && !['light','dark','auto'].includes(state.settings.theme))) {
+  if (state.settings.theme && !['light','dark','auto'].includes(state.settings.theme)) {
     state.settings.theme = 'auto';
+    changed = true;
+  }
+  if (state.settings.accent && !/^#[0-9a-fA-F]{6}$/.test(state.settings.accent)) {
+    delete state.settings.accent;
     changed = true;
   }
   if (!state.snoozes || typeof state.snoozes !== 'object') {
@@ -1063,10 +1221,11 @@ function formatGreeting(g, userName) {
 // ============ THEME ============
 function applyTheme() {
   let theme = state.settings.theme || 'auto';
-  if (theme === 'pink' || !['light','dark','auto'].includes(theme)) theme = 'auto';
+  if (!['light','dark','auto'].includes(theme)) theme = 'auto';
   if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
   updateThemeColor();
+  applyAccent();
 }
 
 function updateThemeColor() {
@@ -1231,7 +1390,6 @@ function adjustPills(medId, delta, dateStr) {
   }
 }
 
-// Snooze helpers
 function getSnoozeKey(dateStr, doseKey) { return dateStr + '|' + doseKey; }
 function getSnooze(dateStr, doseKey) {
   const key = getSnoozeKey(dateStr, doseKey);
@@ -1264,7 +1422,7 @@ function toggleIntake(dateStr, key) {
   if (target && target.classList.contains('done')) {
     requestAnimationFrame(() => {
       target.classList.add('just-toggled');
-      setTimeout(() => target.classList.remove('just-toggled'), 450);
+      setTimeout(() => target.classList.remove('just-toggled'), 500);
     });
   }
 }
@@ -1283,6 +1441,20 @@ function takeAllPending(dateStr) {
   save();
   render();
   buzz();
+
+  // Стаггер-анимация заполнения по очереди
+  const items = [...document.querySelectorAll('.dose-item.done')];
+  items.forEach((el, i) => {
+    el.classList.add('stagger-fill');
+    el.style.setProperty('--stagger-delay', (i * 55) + 'ms');
+  });
+  const totalDelay = items.length * 55 + 700;
+  setTimeout(() => {
+    items.forEach(el => {
+      el.classList.remove('stagger-fill');
+      el.style.removeProperty('--stagger-delay');
+    });
+  }, totalDelay);
 }
 
 // PRN actions
@@ -1482,7 +1654,6 @@ function renderTodayNotices() {
   const today = new Date(); today.setHours(0,0,0,0);
   const todayS = fmt(today);
 
-  // Вчерашние пропуски
   const y = new Date(today); y.setDate(y.getDate() - 1);
   const yStr = fmt(y);
   const yDoses = getDosesForDate(y);
@@ -1566,18 +1737,38 @@ function renderToday() {
   const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   const circumference = 2 * Math.PI * 42;
   const offset = circumference * (1 - (total ? taken/total : 0));
+  const isComplete = total > 0 && taken === total;
 
-  let hero = '';
+  let heroBody = '';
   if (total > 0) {
-    hero = '<div class="progress-ring">' +
-      '<svg viewBox="0 0 100 100">' +
-        '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
-        '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
-          'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
-          'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
-      '</svg>' +
-      '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
-    '</div>';
+    if (isComplete) {
+      heroBody =
+        '<div class="progress-ring progress-complete">' +
+          '<svg viewBox="0 0 100 100">' +
+            '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
+            '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
+              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+              'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
+          '</svg>' +
+          '<div class="progress-label progress-label-complete">' +
+            '<svg class="progress-check" viewBox="0 0 48 48" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="12 25 21 34 36 16" />' +
+            '</svg>' +
+          '</div>' +
+        '</div>' +
+        '<div class="today-complete-label">Всё принято</div>';
+    } else {
+      heroBody =
+        '<div class="progress-ring">' +
+          '<svg viewBox="0 0 100 100">' +
+            '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
+            '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
+              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+              'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
+          '</svg>' +
+          '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
+        '</div>';
+    }
   }
 
   const hasMeds = state.medications.length > 0;
@@ -1611,7 +1802,7 @@ function renderToday() {
       '</div>' +
       '<div class="greeting-sub">' + dateStr + '</div>' +
     '</div>' +
-    (hero ? '<div class="today-hero">' + hero + '</div>' : '') +
+    (heroBody ? '<div class="today-hero">' + heroBody + '</div>' : '') +
     body +
   '</div>';
 }
@@ -1755,7 +1946,7 @@ function renderScheduledDoses(date) {
       '<div class="dose-info"><div class="dose-name">' + safeName + '</div>' +
       '<div class="dose-time">' + dose.time + (extra ? ' · ' + extra : '') + '</div></div>' +
       snoozeBtn +
-      '<div class="dose-check">' + (dose.taken ? '✓' : '') + '</div>' +
+      '<div class="dose-check"><span class="dose-check-mark">✓</span></div>' +
     '</div>';
   }
   html += '</div>';
@@ -2288,6 +2479,9 @@ function renderSettings() {
     '</button>'
   ).join('');
 
+  const currentAccent = (state.settings.accent || DEFAULT_ACCENT).toUpperCase();
+  const accentSwatch = '<span style="width:16px;height:16px;border-radius:50%;background:' + currentAccent + ';display:inline-block;vertical-align:middle;margin-right:6px;border:1px solid rgba(0,0,0,0.1)"></span>';
+
   const notifEnabled = !!(state.settings.notifications && state.settings.notifications.enabled);
   const notifSupported = ('Notification' in window);
 
@@ -2319,7 +2513,13 @@ function renderSettings() {
 
     '<div class="settings-section">' +
       '<div class="section-header">Оформление</div>' +
-      '<div class="settings-group">' + themeRows + '</div>' +
+      '<div class="settings-group">' +
+        themeRows +
+        '<button class="settings-row" onclick="openAccentModal()">' +
+          '<span>Акцентный цвет</span>' +
+          '<span class="settings-value">' + accentSwatch + '›</span>' +
+        '</button>' +
+      '</div>' +
     '</div>' +
 
     '<div class="settings-section">' +
@@ -2500,6 +2700,104 @@ function confirmMonthYearPicker() {
   save();
   closeModal();
   render();
+}
+
+// ============ ACCENT MODAL ============
+function openAccentModal() {
+  editingMed = null;
+  _snoozeTarget = null;
+  renderAccentModal();
+  openModal();
+}
+
+function renderAccentModal() {
+  const current = (state.settings.accent || DEFAULT_ACCENT).toUpperCase();
+
+  const baseBtns = COLORS.map(c => {
+    const sel = c.toUpperCase() === current;
+    return '<button class="color-btn' + (sel ? ' selected' : '') + '" style="background:' + c + '" onclick="pickAccent(\'' + c + '\')" aria-label="' + c + '"></button>';
+  }).join('');
+
+  const gridBtns = EXTENDED_COLORS.map(c => {
+    const sel = c.toUpperCase() === current;
+    return '<button class="color-grid-btn' + (sel ? ' selected' : '') + '" style="background:' + c + '" onclick="pickAccent(\'' + c + '\')"></button>';
+  }).join('');
+
+  const isDefault = current === DEFAULT_ACCENT.toUpperCase();
+
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Готово</button>' +
+      '<div class="modal-title">Акцентный цвет</div>' +
+      '<div style="min-width:56px"></div>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="accent-preview">' +
+        '<div class="accent-preview-row">' +
+          '<span class="accent-preview-label">Кнопка</span>' +
+          '<span class="accent-preview-btn">Принять</span>' +
+        '</div>' +
+        '<div class="accent-preview-row">' +
+          '<span class="accent-preview-label">Ссылка</span>' +
+          '<span class="accent-preview-link">Сегодня</span>' +
+        '</div>' +
+        '<div class="accent-preview-row">' +
+          '<span class="accent-preview-label">Плашка</span>' +
+          '<span class="accent-preview-chip">Мягкий фон</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Стандартные</label>' +
+        '<div class="color-picker">' + baseBtns + '</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Ещё цвета</label>' +
+        '<div class="color-grid" style="margin-top:0">' + gridBtns + '</div>' +
+      '</div>' +
+      (isDefault ? '' : '<button class="accent-reset-btn" onclick="resetAccent()">По умолчанию (синий)</button>') +
+    '</div>';
+}
+
+function pickAccent(color) {
+  state.settings.accent = color;
+  save();
+  applyAccent();
+  // обновляем выделение в модалке
+  const cur = color.toUpperCase();
+  document.querySelectorAll('#modal .color-btn, #modal .color-grid-btn').forEach(btn => {
+    const bg = btn.style.background || '';
+    let hex = '';
+    if (bg.startsWith('rgb')) {
+      const m = bg.match(/\d+/g);
+      if (m && m.length >= 3) hex = rgbToHex(+m[0], +m[1], +m[2]);
+    } else if (bg.startsWith('#')) {
+      hex = bg.toUpperCase();
+    }
+    btn.classList.toggle('selected', hex === cur);
+  });
+  // перерисуем нижнюю кнопку сброса, если её не было/нужна
+  const resetBtn = document.querySelector('.accent-reset-btn');
+  const isDefault = cur === DEFAULT_ACCENT.toUpperCase();
+  if (!isDefault && !resetBtn) {
+    const body = document.querySelector('#modal .modal-body');
+    if (body) {
+      const b = document.createElement('button');
+      b.className = 'accent-reset-btn';
+      b.textContent = 'По умолчанию (синий)';
+      b.onclick = resetAccent;
+      body.appendChild(b);
+    }
+  } else if (isDefault && resetBtn) {
+    resetBtn.remove();
+  }
+}
+
+function resetAccent() {
+  delete state.settings.accent;
+  save();
+  applyAccent();
+  renderAccentModal();
 }
 
 // ============ MODAL ============
@@ -2692,10 +2990,7 @@ function renderMedModal() {
       const isSel = med.color === c && !COLORS.includes(c);
       return '<button class="color-grid-btn ' + (isSel?'selected':'') + '" style="background:' + c + '" onclick="pickColor(\'' + c + '\')"></button>';
     }).join('');
-    const customPicker = '<label class="color-grid-btn color-grid-btn-custom" title="Свой цвет">' +
-      '<input type="color" value="' + med.color + '" onchange="pickColor(this.value)">' +
-    '</label>';
-    colorGrid = '<div class="color-grid">' + gridBtns + customPicker + '</div>';
+    colorGrid = '<div class="color-grid">' + gridBtns + '</div>';
   }
 
   const mealChips = ['none','empty','before','with','after'].map(m => {
@@ -2809,7 +3104,8 @@ function renderMedModal() {
       '</div>' +
       '<div class="form-section">' +
         '<label class="form-label">Дозировка</label>' +
-        '<input class="form-input" id="f-dosage" type="text" placeholder="1 таблетка" value="' + escapeHtml(med.dosage) + '" autocomplete="off">' +
+        '<input class="form-input" id="f-dosage" type="text" placeholder="Например: 1 таблетка, 5 мл, 2 капли" value="' + escapeHtml(med.dosage) + '" autocomplete="off">' +
+        '<div class="form-hint">Любой текст: таблетки, капли, мл и т.д.</div>' +
       '</div>' +
       '<div class="form-section">' +
         '<label class="form-label">Приём пищи</label>' +
@@ -3758,6 +4054,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     updateThemeColor();
+    applyAccent();
     if (currentTab === 'today') render();
     updateBadge();
     checkUpcomingDoses();
@@ -3767,7 +4064,10 @@ document.addEventListener('visibilitychange', () => {
 
 if (window.matchMedia) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if ((state.settings.theme || 'auto') === 'auto') updateThemeColor();
+    if ((state.settings.theme || 'auto') === 'auto') {
+      updateThemeColor();
+      applyAccent();
+    }
   });
 }
 
