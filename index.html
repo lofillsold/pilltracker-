@@ -19,6 +19,7 @@
   --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
   --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
   --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
+  --today-bg: rgba(0,122,255,0.14);
   --theme-color: #F2F2F7;
 }
 :root[data-theme="light"] {
@@ -27,6 +28,7 @@
   --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
   --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
   --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
+  --today-bg: rgba(0,122,255,0.14);
   --theme-color: #F2F2F7;
 }
 :root[data-theme="dark"] {
@@ -35,15 +37,8 @@
   --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
   --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
   --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --today-bg: rgba(10,132,255,0.25);
   --theme-color: #000000;
-}
-:root[data-theme="pink"] {
-  --bg: #FFF0F5; --card: #FFFFFF; --text: #3D1E33; --text-3: #B087A0;
-  --separator: rgba(180,130,155,0.3);
-  --blue: #FF2D80; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
-  --fill: rgba(255,45,128,0.1); --fill-2: rgba(255,45,128,0.18);
-  --tab-bg: rgba(255,240,245,0.94); --shadow: 0 1px 4px rgba(255,45,128,0.1);
-  --theme-color: #FFF0F5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -52,6 +47,7 @@
     --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
     --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
     --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --today-bg: rgba(10,132,255,0.25);
     --theme-color: #000000;
   }
 }
@@ -111,8 +107,8 @@ body.settings-open #tabbar { display: none; }
 .segment, .welcome-card, .welcome-input, .welcome-btn, .greeting-emoji-wrap,
 .color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
 .segment-btn, .color-grid-btn, .stats-banner, .med-pills-add,
-.prn-card, .prn-btn, .diary-card, .diary-add, .mood-btn, .notice-item,
-.heatmap-wrap, .hm-cell {
+.prn-card, .prn-btn, .notice-item, .heatmap-wrap, .hm-cell,
+.month-title-btn, .picker-item, .empty-btn, .snooze-btn, .mark-all-link {
   transition: background-color 0.3s ease, color 0.3s ease,
               border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
 }
@@ -170,11 +166,24 @@ body.settings-open #tabbar { display: none; }
   border-radius: 12px; box-shadow: var(--shadow);
   font-size: 14px; font-weight: 500; color: var(--text);
 }
+.notice-item.notice-btn {
+  width: 100%; border: none; font-family: inherit; text-align: left;
+  cursor: pointer;
+}
+.notice-item.notice-btn:active { background: var(--fill); }
 .notice-icon { font-size: 18px; flex-shrink: 0; }
+.notice-arrow { margin-left: auto; color: var(--text-3); font-size: 16px; flex-shrink: 0; }
 
 /* ============ MONTH ============ */
 .month-switcher { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; }
-.month-title { font-size: 22px; font-weight: 700; }
+.month-title-btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: none; border: none; padding: 6px 8px; margin: 0;
+  color: var(--text); font-family: inherit; font-size: 22px; font-weight: 700;
+  cursor: pointer; border-radius: 10px;
+}
+.month-title-btn:active { background: var(--fill); }
+.month-title-arrow { font-size: 13px; opacity: 0.55; font-weight: 500; }
 .month-btn { background: none; border: none; color: var(--blue); font-size: 28px; padding: 0 12px; cursor: pointer; font-family: inherit; transition: transform 0.15s; }
 .month-btn:active { transform: scale(0.85); }
 
@@ -191,7 +200,7 @@ body.settings-open #tabbar { display: none; }
 .day {
   aspect-ratio: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px;
-  border-radius: 10px; cursor: pointer; padding: 4px 2px;
+  border-radius: 12px; cursor: pointer; padding: 4px 2px;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 .day:not(.empty):active { transform: scale(0.92); }
@@ -199,11 +208,18 @@ body.settings-open #tabbar { display: none; }
 .day-num {
   font-size: 16px; font-weight: 500; color: var(--text);
   width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
 }
-.day.today .day-num { color: white; background: var(--blue); font-weight: 600; }
+.day.today { background: var(--today-bg); }
+.day.today .day-num { color: var(--blue); font-weight: 700; }
 .day.selected:not(.today) { background: var(--fill); }
 .day.selected:not(.today) .day-num { color: var(--blue); font-weight: 600; }
+.day.today.selected { background: var(--blue); }
+.day.today.selected .day-num { color: #fff; }
+.day.today.selected .dot { background: rgba(255,255,255,0.45); }
+.day.today.selected .dot.done { background: #fff; }
+.day.today.selected .dot.missed { background: #FFC7C2; }
+.day.today.selected .dot.prn { background: #B3D9FF; }
+
 .dots { display: flex; gap: 2px; height: 5px; }
 .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); }
 .dot.prn { background: var(--blue); }
@@ -221,7 +237,18 @@ body.settings-open #tabbar { display: none; }
 /* ============ DAY DETAIL ============ */
 .day-detail { margin-top: 24px; }
 .section-header { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 4px 10px; }
-.day-progress { font-size: 15px; color: var(--text-3); padding: 0 4px 12px; }
+.day-progress-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px 12px; gap: 10px;
+}
+.day-progress-text { font-size: 15px; color: var(--text-3); }
+.mark-all-link {
+  background: none; border: none; color: var(--blue);
+  font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; padding: 2px 0; flex-shrink: 0;
+}
+.mark-all-link:active { opacity: 0.6; }
+
 .dose-list { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
 .dose-item {
   display: flex; align-items: center; padding: 14px 16px; gap: 12px;
@@ -237,6 +264,9 @@ body.settings-open #tabbar { display: none; }
 .dose-item:last-child { border-bottom: none; }
 .dose-item:active { background: var(--fill); }
 .dose-item.done { opacity: 0.55; }
+.dose-item.overdue .dose-check { border-color: var(--red); }
+.dose-item.overdue .dose-time { color: var(--red); font-weight: 500; }
+.dose-item.snoozed .dose-time { color: var(--orange); font-weight: 500; }
 .dose-color { width: 4px; height: 36px; border-radius: 2px; flex-shrink: 0; transition: opacity 0.25s; }
 .dose-info { flex: 1; min-width: 0; }
 .dose-name { font-size: 16px; font-weight: 500; margin-bottom: 2px; transition: text-decoration 0.2s; }
@@ -251,14 +281,12 @@ body.settings-open #tabbar { display: none; }
 }
 .dose-item.done .dose-check { background: var(--green); border-color: var(--green); }
 .dose-item.just-toggled .dose-check { animation: checkPop 0.4s cubic-bezier(0.5,1.8,0.5,1); }
-
-.take-all-btn {
-  width: 100%; padding: 12px; margin-bottom: 12px;
-  background: var(--blue); color: white; border: none; border-radius: 12px;
-  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+.snooze-btn {
+  background: none; border: none; color: var(--blue);
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 4px 6px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
 }
-.take-all-btn:active { transform: scale(0.97); opacity: 0.88; }
+.snooze-btn:active { background: var(--fill); }
 
 /* PRN */
 .prn-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
@@ -288,41 +316,6 @@ body.settings-open #tabbar { display: none; }
 }
 .prn-btn:active { transform: scale(0.94); opacity: 0.9; }
 .prn-nopills { font-size: 12px; font-weight: 600; color: var(--red); flex-shrink: 0; }
-
-/* Diary */
-.diary-add {
-  width: 100%; padding: 14px; background: var(--card); border: none;
-  border-radius: 14px; box-shadow: var(--shadow);
-  color: var(--blue); font-family: inherit; font-size: 15px;
-  font-weight: 500; cursor: pointer; text-align: center;
-  transition: background-color 0.2s, transform 0.15s;
-}
-.diary-add:active { background: var(--fill); transform: scale(0.98); }
-.diary-card {
-  background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
-  padding: 14px 16px; cursor: pointer;
-  transition: background-color 0.2s, transform 0.15s;
-}
-.diary-card:active { background: var(--fill); transform: scale(0.99); }
-.diary-card-head {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 12px; font-weight: 600; color: var(--text-3);
-  text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px;
-}
-.diary-edit { color: var(--blue); text-transform: none; font-weight: 500; font-size: 13px; letter-spacing: 0; }
-.diary-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-.diary-chip { padding: 4px 8px; background: var(--fill); border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
-.diary-note { font-size: 14px; color: var(--text); line-height: 1.4; white-space: pre-wrap; }
-.mood-picker { display: flex; gap: 8px; justify-content: space-between; }
-.mood-btn {
-  flex: 1; aspect-ratio: 1; border-radius: 12px;
-  border: 2px solid transparent; background: var(--fill);
-  font-size: 24px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0; transition: transform 0.15s, border-color 0.15s, background-color 0.15s;
-}
-.mood-btn:active { transform: scale(0.92); }
-.mood-btn.active { border-color: var(--blue); background: var(--fill-2); }
 
 /* ============ MEDS ============ */
 .med-list { display: flex; flex-direction: column; gap: 10px; }
@@ -361,6 +354,14 @@ body.settings-open #tabbar { display: none; }
 .med-course { font-size: 12px; color: var(--text-3); margin-top: 3px; }
 .med-course.cycle { color: var(--orange); }
 .med-course.ended { color: var(--text-3); opacity: 0.7; font-style: italic; }
+.course-progress {
+  height: 4px; background: var(--fill-2); border-radius: 2px;
+  overflow: hidden; margin-top: 5px;
+}
+.course-progress-fill {
+  height: 100%; background: var(--blue); border-radius: 2px;
+  transition: width 0.3s ease;
+}
 .med-expiry { font-size: 12px; margin-top: 3px; }
 .med-expiry.expired { color: var(--red); font-weight: 600; }
 .med-expiry.soon { color: var(--orange); font-weight: 500; }
@@ -386,6 +387,12 @@ body.settings-open #tabbar { display: none; }
 .empty-icon { font-size: 56px; margin-bottom: 8px; opacity: 0.6; animation: floatPill 3s ease-in-out infinite; }
 .empty-title { font-size: 17px; font-weight: 600; }
 .empty-sub { font-size: 14px; color: var(--text-3); max-width: 260px; }
+.empty-btn {
+  margin-top: 10px; padding: 12px 20px; border: none; border-radius: 12px;
+  background: var(--blue); color: #fff; font-family: inherit;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.empty-btn:active { transform: scale(0.97); opacity: 0.9; }
 
 /* ============ SETTINGS ============ */
 .settings-section { margin-bottom: 24px; }
@@ -460,15 +467,26 @@ body.settings-open #tabbar { display: none; }
 /* Heatmap */
 .heatmap-wrap {
   background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
-  padding: 14px; margin-bottom: 20px;
+  padding: 14px; margin-bottom: 20px; overflow: hidden;
 }
+.heatmap-scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.heatmap-inner { width: max-content; }
+.heatmap-months {
+  display: grid; grid-template-columns: repeat(26, 11px); gap: 3px;
+  font-size: 9px; color: var(--text-3); height: 14px; margin-bottom: 4px;
+  white-space: nowrap;
+}
+.heatmap-months > div { height: 14px; line-height: 14px; overflow: visible; }
 .heatmap-grid {
   display: grid; grid-auto-flow: column;
-  grid-template-rows: repeat(7, 1fr);
-  grid-auto-columns: 1fr;
-  gap: 2px;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
 }
-.hm-cell { aspect-ratio: 1; border-radius: 3px; cursor: pointer; }
+.hm-cell { width: 11px; height: 11px; border-radius: 3px; cursor: pointer; }
 .hm-cell:active { transform: scale(0.82); }
 .hm-future { background: transparent; cursor: default; }
 .hm-none { background: var(--fill); }
@@ -629,6 +647,27 @@ body.settings-open #tabbar { display: none; }
   margin-top: 4px;
 }
 
+/* Month/year picker */
+.picker-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.picker-col-title {
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  text-align: center; margin-bottom: 6px;
+}
+.picker-column {
+  position: relative;
+  max-height: 230px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--fill); border-radius: 12px; padding: 6px;
+  scroll-snap-type: y proximity;
+}
+.picker-item {
+  display: block; width: 100%; padding: 10px 8px; border-radius: 8px;
+  border: none; background: none; color: var(--text);
+  font-family: inherit; font-size: 15px; text-align: center;
+  cursor: pointer; scroll-snap-align: center;
+}
+.picker-item.active { background: var(--blue); color: #fff; font-weight: 600; }
+
 .archive-notice {
   padding: 12px 14px; margin-bottom: 16px;
   background: var(--fill); border-radius: 10px;
@@ -654,19 +693,13 @@ body.settings-open #tabbar { display: none; }
   background: #333; color: white;
   padding: 10px 16px; border-radius: 12px;
   font-size: 14px; font-weight: 500;
-  display: flex; align-items: center; gap: 12px;
   opacity: 0; transition: opacity 0.25s, transform 0.25s;
   z-index: 200; pointer-events: none;
   max-width: calc(100vw - 32px);
   box-shadow: 0 4px 16px rgba(0,0,0,0.25);
   white-space: nowrap;
 }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-.toast-btn {
-  background: none; border: none; color: #64B5F6;
-  font-family: inherit; font-size: 14px; font-weight: 600;
-  cursor: pointer; padding: 2px 4px; flex-shrink: 0;
-}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ============ WELCOME ============ */
 #welcome {
@@ -733,8 +766,8 @@ body.settings-open #tabbar { display: none; }
   <div class="welcome-card">
     <div class="welcome-icon-wrap"><div class="welcome-icon">💊</div></div>
     <div class="welcome-title">Добро пожаловать!</div>
-    <div class="welcome-sub">Давайте познакомимся.<br>Как к вам обращаться?</div>
-    <input class="welcome-input" id="welcome-name" type="text" placeholder="Ваше имя" autocomplete="off">
+    <div class="welcome-sub">Давай познакомимся.<br>Как к тебе обращаться?</div>
+    <input class="welcome-input" id="welcome-name" type="text" placeholder="Твоё имя" autocomplete="off">
     <button class="welcome-btn" onclick="saveWelcomeName()">Начать</button>
   </div>
 </div>
@@ -778,7 +811,7 @@ body.settings-open #tabbar { display: none; }
 <script>
 // ============ STATE ============
 const STORAGE_KEY = 'medtracker_v1';
-let state = { medications: [], intakes: {}, prnIntakes: {}, diary: {}, settings: {} };
+let state = { medications: [], intakes: {}, prnIntakes: {}, snoozes: {}, settings: {} };
 let currentTab = 'today';
 let historyView = 'calendar';
 let prevTab = 'today';
@@ -802,7 +835,6 @@ const EXTENDED_COLORS = [
 ].filter(c => !COLORS.includes(c));
 const TAB_ORDER = ['today','history','meds'];
 const MEAL_LABELS = { none: '', empty: 'Натощак', before: 'До еды', with: 'С едой', after: 'После еды' };
-const MOOD_EMOJIS = ['😞','😐','🙂','😊','🤩'];
 
 // ============ STORAGE ============
 try {
@@ -813,7 +845,7 @@ try {
       medications: parsed.medications || [],
       intakes: parsed.intakes || {},
       prnIntakes: parsed.prnIntakes || {},
-      diary: parsed.diary || {},
+      snoozes: parsed.snoozes || {},
       settings: parsed.settings || {}
     };
   }
@@ -858,7 +890,7 @@ function pluralDays(n) {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
   return 'дней';
 }
-function pluralPrn(n) {
+function pluralDoses(n) {
   const mod10 = n % 10, mod100 = n % 100;
   if (mod10 === 1 && mod100 !== 11) return 'приём';
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'приёма';
@@ -869,6 +901,73 @@ function formatInterval(h) {
   if (h < 1) return Math.round(h * 60) + ' мин';
   return (Math.round(h * 10) / 10) + ' ч';
 }
+function formatHM(ts) {
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function buzz() {
+  try { if (navigator.vibrate) navigator.vibrate(8); } catch(e) {}
+}
+
+// ============ MIGRATIONS ============
+function runMigrations() {
+  let changed = false;
+
+  if (state.settings.theme === 'pink' || (state.settings.theme && !['light','dark','auto'].includes(state.settings.theme))) {
+    state.settings.theme = 'auto';
+    changed = true;
+  }
+  if (!state.snoozes || typeof state.snoozes !== 'object') {
+    state.snoozes = {};
+    changed = true;
+  }
+
+  const earliestByMed = {};
+  for (const ds in state.intakes) {
+    const dayObj = state.intakes[ds];
+    if (!dayObj) continue;
+    for (const k in dayObj) {
+      const id = k.split('|')[0];
+      if (!earliestByMed[id] || ds < earliestByMed[id]) earliestByMed[id] = ds;
+    }
+  }
+  for (const ds in state.prnIntakes) {
+    for (const e of (state.prnIntakes[ds] || [])) {
+      if (!earliestByMed[e.medId] || ds < earliestByMed[e.medId]) earliestByMed[e.medId] = ds;
+    }
+  }
+
+  for (const med of state.medications) {
+    if (!med.schedule) {
+      med.schedule = { days:[0,1,2,3,4,5,6], times:['08:00'], startDate:null, endDate:null, cycle:null };
+      changed = true;
+    }
+    if (med.schedule.startDate === undefined) { med.schedule.startDate = null; changed = true; }
+    if (med.schedule.endDate === undefined) { med.schedule.endDate = null; changed = true; }
+    if (med.schedule.cycle === undefined) { med.schedule.cycle = null; changed = true; }
+    if (med.meal === undefined) { med.meal = 'none'; changed = true; }
+    if (med.expiry === undefined) { med.expiry = null; changed = true; }
+    if (med.prn === undefined) { med.prn = false; changed = true; }
+    if (med.prnInterval === undefined) { med.prnInterval = null; changed = true; }
+
+    const ppd = parseInt(med.pillsPerDose, 10);
+    if (!ppd || ppd < 1) { med.pillsPerDose = 1; changed = true; }
+    else if (med.pillsPerDose !== ppd) { med.pillsPerDose = ppd; changed = true; }
+
+    if (!med.createdAt) {
+      med.createdAt = med.schedule.startDate || earliestByMed[med.id] || todayStr();
+      changed = true;
+    }
+  }
+
+  const today = todayStr();
+  for (const k of Object.keys(state.snoozes)) {
+    const ds = k.split('|')[0];
+    if (ds < today) { delete state.snoozes[k]; changed = true; }
+  }
+
+  if (changed) save();
+}
 
 // ============ GREETINGS ============
 const GREETINGS = {
@@ -876,15 +975,25 @@ const GREETINGS = {
     { emoji: '☀️', text: 'Доброе утро' },
     { emoji: '🌅', text: 'С добрым утром' },
     { emoji: '☕', text: 'Утречко доброе' },
-    { emoji: '🌻', text: 'Новый день — новые силы' },
-    { emoji: '🌞', text: 'Просыпаемся' },
+    { emoji: '🌄', text: 'Как спалось, {name}?' },
+    { emoji: '🌻', text: 'Просыпайся, новый день ждёт' },
+    { emoji: '🌞', text: 'Солнце уже встало' },
+    { emoji: '⏰', text: 'Пора запускать день' },
+    { emoji: '🥐', text: 'Новый день — новые силы' },
+    { emoji: '😊', text: 'Доброго утра' },
+    { emoji: '🌤', text: 'Кофе и хорошее настроение' }
   ],
   day: [
     { emoji: '🌤', text: 'Добрый день' },
     { emoji: '☀️', text: 'Хорошего дня' },
     { emoji: '🌸', text: 'День в разгаре' },
-    { emoji: '🌿', text: 'Как настроение' },
+    { emoji: '🌿', text: 'Как настроение, {name}?' },
     { emoji: '✨', text: 'Продолжаем' },
+    { emoji: '🍀', text: 'Надеюсь, день идёт хорошо' },
+    { emoji: '🥗', text: 'Время позаботиться о себе' },
+    { emoji: '🌞', text: 'Полдень — отличное время для дел' },
+    { emoji: '😊', text: 'Что нового, {name}?' },
+    { emoji: '⚡', text: 'Всё под контролем' }
   ],
   evening: [
     { emoji: '🌇', text: 'Добрый вечер' },
@@ -892,13 +1001,23 @@ const GREETINGS = {
     { emoji: '🍃', text: 'Тихого вечера' },
     { emoji: '🌙', text: 'Закат близко' },
     { emoji: '✨', text: 'Вечерний привет' },
+    { emoji: '🕯️', text: 'Как прошёл день, {name}?' },
+    { emoji: '🍵', text: 'Пора выдохнуть' },
+    { emoji: '😌', text: 'Самое время отдохнуть' },
+    { emoji: '🌅', text: 'Вечер — время для себя' },
+    { emoji: '🌃', text: 'Хорошего вечера' }
   ],
   night: [
     { emoji: '🌙', text: 'Доброй ночи' },
     { emoji: '🌜', text: 'Поздновато уже' },
     { emoji: '⭐', text: 'Тихой ночи' },
-    { emoji: '🦉', text: 'Не спится' },
+    { emoji: '🦉', text: 'Не спится, {name}?' },
     { emoji: '💫', text: 'Пора отдыхать' },
+    { emoji: '😴', text: 'Сладких снов' },
+    { emoji: '🌌', text: 'Звёзды уже зажглись' },
+    { emoji: '🌠', text: 'Время закрывать глаза' },
+    { emoji: '✨', text: 'Ночь на дворе' },
+    { emoji: '🌃', text: 'Пусть сны будут добрыми' }
   ]
 };
 
@@ -931,9 +1050,20 @@ function getGreeting() {
   return pick;
 }
 
+function formatGreeting(g, userName) {
+  const name = (userName || '').trim();
+  if (g.text.includes('{name}')) {
+    if (name) return g.text.replace(/\{name\}/g, name);
+    return g.text.replace(/,?\s*\{name\}/g, '').replace(/\s+([?!.])/, '$1').replace(/\s{2,}/g, ' ').trim();
+  }
+  if (!name) return g.text + '!';
+  return g.text + ', ' + name + '!';
+}
+
 // ============ THEME ============
 function applyTheme() {
-  const theme = state.settings.theme || 'auto';
+  let theme = state.settings.theme || 'auto';
+  if (theme === 'pink' || !['light','dark','auto'].includes(theme)) theme = 'auto';
   if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
   updateThemeColor();
@@ -949,7 +1079,6 @@ function updateThemeColor() {
     document.head.appendChild(m);
   };
   if (theme === 'dark') add('#000000');
-  else if (theme === 'pink') add('#FFF0F5');
   else if (theme === 'light') add('#F2F2F7');
   else {
     add('#F2F2F7', '(prefers-color-scheme: light)');
@@ -970,6 +1099,9 @@ function isMedActiveOnDate(med, date) {
   const s = med.schedule;
   const dateStr = fmt(date);
 
+  const startLimit = s.startDate || med.createdAt;
+  if (startLimit && dateStr < startLimit) return false;
+
   if (med.pillsLeft != null && med.pillsLeft <= 0) {
     if (med.pillsEmptyAfter) {
       if (dateStr > med.pillsEmptyAfter) return false;
@@ -979,10 +1111,9 @@ function isMedActiveOnDate(med, date) {
   }
 
   if (!s.days.includes(dayMon0(date))) return false;
-  if (s.startDate && dateStr < s.startDate) return false;
   if (s.endDate && dateStr > s.endDate) return false;
   if (s.cycle && s.cycle.onDays > 0) {
-    const cycStart = s.cycle.start || s.startDate || todayStr();
+    const cycStart = s.cycle.start || s.startDate || med.createdAt || todayStr();
     const startMs = new Date(cycStart + 'T00:00:00').getTime();
     const dayMs = 86400000;
     const targetMs = new Date(dateStr + 'T00:00:00').getTime();
@@ -1023,6 +1154,38 @@ function getExpiryStatus(med) {
   return null;
 }
 
+function getCourseProgress(med) {
+  if (med.prn) return null;
+  const s = med.schedule || {};
+  if (!s.startDate && !s.endDate) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayS = fmt(today);
+  const curMs = new Date(todayS + 'T00:00:00').getTime();
+
+  if (s.startDate && s.endDate) {
+    const start = new Date(s.startDate + 'T00:00:00');
+    const end = new Date(s.endDate + 'T00:00:00');
+    const total = Math.round((end - start) / 86400000) + 1;
+    if (total < 1) return null;
+    const dayNum = Math.round((curMs - start.getTime()) / 86400000) + 1;
+    const clamped = Math.max(0, Math.min(dayNum, total));
+    const daysLeft = Math.max(0, total - clamped);
+    return { mode: 'range', total, dayNum: clamped, daysLeft, pct: Math.round(clamped / total * 100) };
+  }
+  if (s.startDate) {
+    const start = new Date(s.startDate + 'T00:00:00');
+    const dayNum = Math.round((curMs - start.getTime()) / 86400000) + 1;
+    if (dayNum < 1) return null;
+    return { mode: 'start', dayNum };
+  }
+  if (s.endDate) {
+    const end = new Date(s.endDate + 'T00:00:00');
+    const daysLeft = Math.max(0, Math.round((end.getTime() - curMs) / 86400000));
+    return { mode: 'end', daysLeft };
+  }
+  return null;
+}
+
 // ============ DATA ============
 function getDosesForDate(date) {
   const dateStr = fmt(date);
@@ -1059,7 +1222,8 @@ function getLastPrnIntake(medId) {
 function adjustPills(medId, delta, dateStr) {
   const med = state.medications.find(m => m.id === medId);
   if (!med || med.pillsLeft == null) return;
-  med.pillsLeft = (med.pillsLeft || 0) + delta;
+  const step = Math.max(1, parseInt(med.pillsPerDose, 10) || 1);
+  med.pillsLeft = (med.pillsLeft || 0) + delta * step;
   if (med.pillsLeft <= 0) {
     if (dateStr) med.pillsEmptyAfter = dateStr;
   } else {
@@ -1067,12 +1231,21 @@ function adjustPills(medId, delta, dateStr) {
   }
 }
 
+// Snooze helpers
+function getSnoozeKey(dateStr, doseKey) { return dateStr + '|' + doseKey; }
+function getSnooze(dateStr, doseKey) {
+  const key = getSnoozeKey(dateStr, doseKey);
+  return (state.snoozes && state.snoozes[key]) ? state.snoozes[key] : null;
+}
+function getActiveSnooze(dateStr, doseKey) {
+  const s = getSnooze(dateStr, doseKey);
+  if (s && s.until > Date.now()) return s;
+  return null;
+}
+
 function toggleIntake(dateStr, key) {
   const medId = key.split('|')[0];
-  const med = state.medications.find(m => m.id === medId);
   const wasTaken = !!(state.intakes[dateStr] && state.intakes[dateStr][key]);
-  const prevPills = med ? med.pillsLeft : null;
-  const prevEmptyAfter = med ? med.pillsEmptyAfter : undefined;
 
   if (wasTaken) {
     delete state.intakes[dateStr][key];
@@ -1082,8 +1255,11 @@ function toggleIntake(dateStr, key) {
     state.intakes[dateStr][key] = true;
     adjustPills(medId, -1, dateStr);
   }
+  if (state.snoozes) delete state.snoozes[getSnoozeKey(dateStr, key)];
   save();
   render();
+  if (!wasTaken) buzz();
+
   const target = [...document.querySelectorAll('.dose-item')].find(el => el.dataset.doseKey === dateStr + '|' + key);
   if (target && target.classList.contains('done')) {
     requestAnimationFrame(() => {
@@ -1091,22 +1267,6 @@ function toggleIntake(dateStr, key) {
       setTimeout(() => target.classList.remove('just-toggled'), 450);
     });
   }
-
-  showToast(wasTaken ? 'Снято' : 'Отмечено', () => {
-    if (wasTaken) {
-      if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
-      state.intakes[dateStr][key] = true;
-    } else {
-      if (state.intakes[dateStr]) delete state.intakes[dateStr][key];
-    }
-    if (med) {
-      med.pillsLeft = prevPills;
-      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
-      else med.pillsEmptyAfter = prevEmptyAfter;
-    }
-    save();
-    render();
-  });
 }
 
 function takeAllPending(dateStr) {
@@ -1115,35 +1275,14 @@ function takeAllPending(dateStr) {
   const pending = doses.filter(d => !d.taken);
   if (pending.length === 0) return;
   if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
-  const snapshot = pending.map(d => {
-    const med = state.medications.find(m => m.id === d.med.id);
-    return {
-      key: d.key,
-      medId: d.med.id,
-      prevPills: med ? med.pillsLeft : null,
-      prevEmptyAfter: med ? med.pillsEmptyAfter : undefined
-    };
-  });
   for (const dose of pending) {
     state.intakes[dateStr][dose.key] = true;
     adjustPills(dose.med.id, -1, dateStr);
+    if (state.snoozes) delete state.snoozes[getSnoozeKey(dateStr, dose.key)];
   }
   save();
   render();
-
-  showToast('Отмечено ' + pending.length, () => {
-    for (const snap of snapshot) {
-      if (state.intakes[dateStr]) delete state.intakes[dateStr][snap.key];
-      const med = state.medications.find(m => m.id === snap.medId);
-      if (med) {
-        med.pillsLeft = snap.prevPills;
-        if (snap.prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
-        else med.pillsEmptyAfter = snap.prevEmptyAfter;
-      }
-    }
-    save();
-    render();
-  });
+  buzz();
 }
 
 // PRN actions
@@ -1170,26 +1309,10 @@ function takePrnNow(medId) {
   const entry = { id: uid(), medId, time, ts: now.getTime() };
   if (!state.prnIntakes[dateStr]) state.prnIntakes[dateStr] = [];
   state.prnIntakes[dateStr].push(entry);
-  const prevPills = med.pillsLeft;
-  const prevEmptyAfter = med.pillsEmptyAfter;
   adjustPills(medId, -1, dateStr);
   save();
   render();
-  showToast('Принято: ' + med.name, () => {
-    const arr = state.prnIntakes[dateStr] || [];
-    const i = arr.findIndex(e => e.id === entry.id);
-    if (i >= 0) {
-      arr.splice(i, 1);
-      if (arr.length === 0) delete state.prnIntakes[dateStr];
-    }
-    if (med) {
-      med.pillsLeft = prevPills;
-      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
-      else med.pillsEmptyAfter = prevEmptyAfter;
-    }
-    save();
-    render();
-  });
+  buzz();
 }
 
 function removePrnIntake(dateStr, entryId) {
@@ -1198,25 +1321,11 @@ function removePrnIntake(dateStr, entryId) {
   const idx = arr.findIndex(e => e.id === entryId);
   if (idx < 0) return;
   const entry = arr[idx];
-  const med = state.medications.find(m => m.id === entry.medId);
-  const prevPills = med ? med.pillsLeft : null;
-  const prevEmptyAfter = med ? med.pillsEmptyAfter : undefined;
   arr.splice(idx, 1);
   if (arr.length === 0) delete state.prnIntakes[dateStr];
   adjustPills(entry.medId, +1, dateStr);
   save();
   render();
-  showToast('Удалено', () => {
-    if (!state.prnIntakes[dateStr]) state.prnIntakes[dateStr] = [];
-    state.prnIntakes[dateStr].push(entry);
-    if (med) {
-      med.pillsLeft = prevPills;
-      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
-      else med.pillsEmptyAfter = prevEmptyAfter;
-    }
-    save();
-    render();
-  });
 }
 
 function getDayStatus(date) {
@@ -1240,41 +1349,30 @@ function getDayStatus(date) {
 function getPillsDisplay(med) {
   if (med.pillsLeft == null) return null;
   const left = Math.max(0, med.pillsLeft);
-  const dosesPerDay = med.schedule.times.length;
-  const daysPerWeek = med.schedule.days.length;
-  const avgPerDay = (dosesPerDay * daysPerWeek) / 7;
+  const step = Math.max(1, parseInt(med.pillsPerDose, 10) || 1);
   let daysLeft = null;
-  if (avgPerDay > 0) daysLeft = Math.floor(left / avgPerDay);
-  const low = left <= 0 || (daysLeft !== null && daysLeft <= 3);
+  if (!med.prn) {
+    const dosesPerDay = med.schedule.times.length;
+    const daysPerWeek = med.schedule.days.length;
+    const avgPerDay = (dosesPerDay * daysPerWeek) / 7;
+    const avgPillsPerDay = avgPerDay * step;
+    if (avgPillsPerDay > 0) daysLeft = Math.floor(left / avgPillsPerDay);
+  }
+  const low = med.prn ? left <= 2 : (left <= 0 || (daysLeft !== null && daysLeft <= 3));
   return { left, daysLeft, low };
 }
 
 // ============ TOAST ============
 let toastTimer = null;
-let undoCallback = null;
-
-function showToast(text, onUndo) {
+function showToast(text) {
   clearTimeout(toastTimer);
-  undoCallback = onUndo || null;
   const el = document.getElementById('toast');
-  el.innerHTML = '<span>' + escapeHtml(text) + '</span>' +
-    (onUndo ? '<button class="toast-btn" onclick="doUndo()">Отменить</button>' : '');
+  el.textContent = text;
   el.classList.add('show');
-  toastTimer = setTimeout(hideToast, 4000);
+  toastTimer = setTimeout(hideToast, 2800);
 }
-
-function doUndo() {
-  if (undoCallback) {
-    const cb = undoCallback;
-    undoCallback = null;
-    hideToast();
-    cb();
-  }
-}
-
 function hideToast() {
   clearTimeout(toastTimer);
-  undoCallback = null;
   document.getElementById('toast').classList.remove('show');
 }
 
@@ -1379,43 +1477,81 @@ function renderStatsBanner() {
   '</button>';
 }
 
-function renderCourseNotices() {
-  const today = todayStr();
-  const todayDate = new Date(); todayDate.setHours(0,0,0,0);
-  const notices = [];
+function renderTodayNotices() {
+  const items = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayS = fmt(today);
+
+  // Вчерашние пропуски
+  const y = new Date(today); y.setDate(y.getDate() - 1);
+  const yStr = fmt(y);
+  const yDoses = getDosesForDate(y);
+  const missedYesterday = yDoses.filter(d => !d.taken).length;
+  if (missedYesterday > 0) {
+    items.push({
+      icon: '⚠️',
+      text: 'Вчера не отмечено ' + missedYesterday + ' ' + pluralDoses(missedYesterday),
+      day: yStr
+    });
+  }
+
   for (const med of state.medications) {
-    if (med.prn || isMedArchived(med)) continue;
+    if (isMedArchived(med)) continue;
+    const pills = getPillsDisplay(med);
+
+    if (med.prn) {
+      if (pills && pills.left > 0 && pills.low) {
+        items.push({ icon: '📦', text: 'Заканчивается «' + med.name + '»: осталось ' + pills.left + ' таб.' });
+      }
+      continue;
+    }
+
     const s = med.schedule || {};
     if (s.endDate) {
       const end = new Date(s.endDate + 'T00:00:00');
-      const diff = Math.round((end - todayDate) / 86400000);
+      const diff = Math.round((end - today) / 86400000);
       if (diff >= 0 && diff <= 3) {
         const text = diff === 0
           ? 'Курс «' + med.name + '» заканчивается сегодня'
           : 'Курс «' + med.name + '» заканчивается через ' + diff + ' ' + pluralDays(diff);
-        notices.push({ icon: '⏳', text });
+        items.push({ icon: '⏳', text });
       }
     }
     if (s.cycle && s.cycle.onDays > 0 && s.cycle.offDays > 0) {
-      const cycStart = s.cycle.start || s.startDate || today;
+      const cycStart = s.cycle.start || s.startDate || med.createdAt || todayS;
       const startMs = new Date(cycStart + 'T00:00:00').getTime();
-      const todayMs = new Date(today + 'T00:00:00').getTime();
+      const todayMs = new Date(todayS + 'T00:00:00').getTime();
       const dayIndex = Math.floor((todayMs - startMs) / 86400000);
       if (dayIndex >= 0) {
         const cycleLen = s.cycle.onDays + s.cycle.offDays;
         const pos = dayIndex % cycleLen;
         if (pos === s.cycle.onDays - 1) {
-          notices.push({ icon: '🔄', text: 'Завтра перерыв: «' + med.name + '» (' + s.cycle.offDays + ' ' + pluralDays(s.cycle.offDays) + ')' });
+          items.push({ icon: '🔄', text: 'Завтра перерыв: «' + med.name + '» (' + s.cycle.offDays + ' ' + pluralDays(s.cycle.offDays) + ')' });
         } else if (pos === cycleLen - 1) {
-          notices.push({ icon: '🔄', text: 'Завтра возобновляем: «' + med.name + '»' });
+          items.push({ icon: '🔄', text: 'Завтра возобновляем: «' + med.name + '»' });
         }
       }
     }
+    if (pills && pills.left > 0 && pills.low) {
+      items.push({ icon: '📦', text: 'Заканчивается «' + med.name + '»: осталось ' + pills.left + ' таб.' });
+    }
   }
-  if (notices.length === 0) return '';
+
+  if (items.length === 0) return '';
   let html = '<div class="notice-list">';
-  for (const n of notices) {
-    html += '<div class="notice-item"><span class="notice-icon">' + n.icon + '</span><span>' + escapeHtml(n.text) + '</span></div>';
+  for (const it of items) {
+    if (it.day) {
+      html += '<button class="notice-item notice-btn" onclick="jumpToDay(\'' + it.day + '\')">' +
+        '<span class="notice-icon">' + it.icon + '</span>' +
+        '<span>' + escapeHtml(it.text) + '</span>' +
+        '<span class="notice-arrow">→</span>' +
+      '</button>';
+    } else {
+      html += '<div class="notice-item">' +
+        '<span class="notice-icon">' + it.icon + '</span>' +
+        '<span>' + escapeHtml(it.text) + '</span>' +
+      '</div>';
+    }
   }
   html += '</div>';
   return html;
@@ -1426,7 +1562,7 @@ function renderToday() {
   const taken = doses.filter(d => d.taken).length;
   const total = doses.length;
   const g = getGreeting();
-  const name = state.settings.userName ? ', ' + state.settings.userName : '';
+  const greetingText = formatGreeting(g, state.settings.userName);
   const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   const circumference = 2 * Math.PI * 42;
   const offset = circumference * (1 - (total ? taken/total : 0));
@@ -1444,9 +1580,23 @@ function renderToday() {
     '</div>';
   }
 
-  const hasScheduled = state.medications.some(m => !m.prn);
-  const banner = hasScheduled ? renderStatsBanner() : '';
-  const notices = renderCourseNotices();
+  const hasMeds = state.medications.length > 0;
+  let body = '';
+  if (!hasMeds) {
+    body =
+      '<div class="empty-state">' +
+        '<div class="empty-icon">💊</div>' +
+        '<div class="empty-title">Пока нет лекарств</div>' +
+        '<div class="empty-sub">Добавь первое лекарство, чтобы начать отслеживать приёмы</div>' +
+        '<button class="empty-btn" onclick="openMedModal()">Добавить лекарство</button>' +
+      '</div>';
+  } else {
+    const hasScheduled = state.medications.some(m => !m.prn);
+    body =
+      (hasScheduled ? renderStatsBanner() : '') +
+      renderTodayNotices() +
+      renderDayContent(new Date());
+  }
 
   return '<div class="view">' +
     '<div class="nav-header">' +
@@ -1457,14 +1607,12 @@ function renderToday() {
     '<div class="greeting-hero">' +
       '<div class="greeting-line">' +
         '<span class="greeting-emoji-wrap">' + g.emoji + '</span>' +
-        '<span class="greeting-text">' + g.text + name + '!</span>' +
+        '<span class="greeting-text">' + escapeHtml(greetingText) + '</span>' +
       '</div>' +
       '<div class="greeting-sub">' + dateStr + '</div>' +
     '</div>' +
-    '<div class="today-hero">' + hero + '</div>' +
-    banner +
-    notices +
-    renderDayContent(new Date()) +
+    (hero ? '<div class="today-hero">' + hero + '</div>' : '') +
+    body +
   '</div>';
 }
 
@@ -1536,7 +1684,10 @@ function renderCalendarContent() {
 
   return '<div class="month-switcher">' +
       '<button class="month-btn" onclick="changeMonth(-1)">‹</button>' +
-      '<div class="month-title">' + monthLabel + '</div>' +
+      '<button class="month-title-btn" onclick="openMonthYearPicker()">' +
+        '<span>' + monthLabel + '</span>' +
+        '<span class="month-title-arrow">▾</span>' +
+      '</button>' +
       '<button class="month-btn" onclick="changeMonth(1)">›</button>' +
     '</div>' +
     '<div class="weekdays">' + WEEKDAYS.map(d => '<div>' + d + '</div>').join('') + '</div>' +
@@ -1544,31 +1695,66 @@ function renderCalendarContent() {
     (hasMeds ? '<div class="day-detail">' +
       '<div class="section-header">' + formatDateHuman(selectedDate) + '</div>' +
       renderDayContent(selectedDate) +
-    '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавьте первое лекарство в разделе «Лекарства»</div></div>');
+    '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавь первое лекарство в разделе «Лекарства»</div></div>');
 }
 
 function renderScheduledDoses(date) {
   const doses = getDosesForDate(date);
   const dateStr = fmt(date);
   if (doses.length === 0) return '';
+
+  const isToday = dateStr === todayStr();
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   const taken = doses.filter(d => d.taken).length;
   const pending = doses.length - taken;
-  let html = '<div class="day-progress">Выпито ' + taken + ' из ' + doses.length + '</div>';
-  if (pending > 0) {
-    html += '<button class="take-all-btn" onclick="takeAllPending(\'' + dateStr + '\')">Принять все оставшиеся (' + pending + ')</button>';
-  }
+
+  let html = '<div class="day-progress-row">' +
+    '<span class="day-progress-text">Выпито ' + taken + ' из ' + doses.length + '</span>' +
+    (pending > 0 ? '<button class="mark-all-link" onclick="takeAllPending(\'' + dateStr + '\')">отметить все</button>' : '') +
+  '</div>';
+
   html += '<div class="dose-list">';
   for (const dose of doses) {
     const safeName = escapeHtml(dose.med.name);
     const safeDosage = escapeHtml(dose.med.dosage || '');
     const mealLabel = MEAL_LABELS[dose.med.meal || 'none'] || '';
+    const ppd = Math.max(1, parseInt(dose.med.pillsPerDose, 10) || 1);
+
+    const extraParts = [];
+    if (safeDosage) extraParts.push(safeDosage);
+    if (mealLabel) extraParts.push(mealLabel);
+    if (ppd > 1) extraParts.push('по ' + ppd + ' таб.');
+    let extra = extraParts.join(' · ');
+
+    let itemCls = 'dose-item';
+    let snoozeBtn = '';
+
+    if (dose.taken) {
+      itemCls += ' done';
+    } else if (isToday) {
+      const [h, m] = dose.time.split(':').map(Number);
+      const doseMin = h * 60 + m;
+      const activeSnooze = getActiveSnooze(dateStr, dose.key);
+      if (activeSnooze) {
+        itemCls += ' snoozed';
+        extra = (extra ? extra + ' · ' : '') + 'отложено до ' + formatHM(activeSnooze.until);
+      } else if (nowMin >= doseMin) {
+        itemCls += ' overdue';
+        extra = (extra ? extra + ' · ' : '') + 'просрочено';
+        const jsKey = dose.key.replace(/'/g, "\\'");
+        snoozeBtn = '<button class="snooze-btn" onclick="event.stopPropagation(); openSnoozeModal(\'' + dateStr + '\',\'' + jsKey + '\')">Отложить</button>';
+      }
+    }
+
     const jsKey = dose.key.replace(/'/g, "\\'");
     const attrKey = escapeHtml(dateStr + '|' + dose.key);
-    const extra = [safeDosage, mealLabel].filter(Boolean).join(' · ');
-    html += '<div class="dose-item ' + (dose.taken?'done':'') + '" data-dose-key="' + attrKey + '" onclick="toggleIntake(\'' + dateStr + '\',\'' + jsKey + '\')">' +
+
+    html += '<div class="' + itemCls + '" data-dose-key="' + attrKey + '" onclick="toggleIntake(\'' + dateStr + '\',\'' + jsKey + '\')">' +
       '<div class="dose-color" style="background:' + dose.med.color + '"></div>' +
       '<div class="dose-info"><div class="dose-name">' + safeName + '</div>' +
       '<div class="dose-time">' + dose.time + (extra ? ' · ' + extra : '') + '</div></div>' +
+      snoozeBtn +
       '<div class="dose-check">' + (dose.taken ? '✓' : '') + '</div>' +
     '</div>';
   }
@@ -1613,7 +1799,12 @@ function renderPrnSection(date) {
         }
       }
       const meal = MEAL_LABELS[med.meal || 'none'] || '';
-      const meta = [med.dosage, meal].filter(Boolean).join(' · ');
+      const ppd = Math.max(1, parseInt(med.pillsPerDose, 10) || 1);
+      const metaParts = [];
+      if (med.dosage) metaParts.push(med.dosage);
+      if (meal) metaParts.push(meal);
+      if (ppd > 1) metaParts.push('по ' + ppd + ' таб.');
+      const meta = metaParts.join(' · ');
       const canTake = med.pillsLeft == null || med.pillsLeft > 0;
 
       let chips = '';
@@ -1677,41 +1868,11 @@ function renderPrnSection(date) {
   return html;
 }
 
-function renderDiarySection(date) {
-  const dateStr = fmt(date);
-  const entry = state.diary && state.diary[dateStr];
-  let html = '<div class="section-header" style="margin-top:24px">Дневник</div>';
-  if (!entry || Object.keys(entry).length === 0) {
-    html += '<button class="diary-add" onclick="openDiaryModal(\'' + dateStr + '\')">+ Записать самочувствие</button>';
-    return html;
-  }
-  const parts = [];
-  if (entry.mood) parts.push('<span class="diary-chip">' + MOOD_EMOJIS[entry.mood-1] + '</span>');
-  if (entry.systolic && entry.diastolic) parts.push('<span class="diary-chip">АД ' + entry.systolic + '/' + entry.diastolic + '</span>');
-  else if (entry.systolic) parts.push('<span class="diary-chip">АД ' + entry.systolic + '</span>');
-  if (entry.pulse) parts.push('<span class="diary-chip">Пульс ' + entry.pulse + '</span>');
-  if (entry.temp) parts.push('<span class="diary-chip">t° ' + entry.temp + '</span>');
-
-  html += '<div class="diary-card" onclick="openDiaryModal(\'' + dateStr + '\')">' +
-    '<div class="diary-card-head"><span>Запись за ' + (dateStr === todayStr() ? 'сегодня' : formatShortDate(dateStr)) + '</span><span class="diary-edit">Изменить</span></div>' +
-    (parts.length ? '<div class="diary-metrics">' + parts.join('') + '</div>' : '') +
-    (entry.note ? '<div class="diary-note">' + escapeHtml(entry.note) + '</div>' : '') +
-  '</div>';
-  return html;
-}
-
 function renderDayContent(date) {
   const scheduled = renderScheduledDoses(date);
   const prn = renderPrnSection(date);
-  const diary = renderDiarySection(date);
-  let html = '';
-  if (scheduled || prn) {
-    html += scheduled + prn;
-  } else {
-    html += '<div class="empty-state" style="padding:24px 20px"><div class="empty-sub">Нет приёмов на этот день</div></div>';
-  }
-  html += diary;
-  return html;
+  if (scheduled || prn) return scheduled + prn;
+  return '<div class="empty-state" style="padding:24px 20px"><div class="empty-sub">Нет приёмов на этот день</div></div>';
 }
 
 // ============ STATS ============
@@ -1834,6 +1995,24 @@ function renderHeatmap() {
   const start = new Date(today);
   start.setDate(start.getDate() - dayMon0(today) - (WEEKS - 1) * 7);
 
+  let monthsRow = '';
+  for (let w = 0; w < WEEKS; w++) {
+    let label = '';
+    for (let d = 0; d < 7; d++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + w * 7 + d);
+      if (date > today) break;
+      if (date.getDate() === 1) {
+        label = date.toLocaleDateString('ru-RU', { month: 'short' });
+        break;
+      }
+    }
+    if (!label && w === 0) {
+      label = start.toLocaleDateString('ru-RU', { month: 'short' });
+    }
+    monthsRow += '<div>' + label + '</div>';
+  }
+
   let cells = '';
   for (let w = 0; w < WEEKS; w++) {
     for (let d = 0; d < 7; d++) {
@@ -1871,7 +2050,15 @@ function renderHeatmap() {
       '<span class="hm-leg"><span class="hm-sq hm-prn"></span>по потребности</span>' +
     '</div>';
 
-  return '<div class="heatmap-wrap"><div class="heatmap-grid">' + cells + '</div>' + legend + '</div>';
+  return '<div class="heatmap-wrap">' +
+    '<div class="heatmap-scroll">' +
+      '<div class="heatmap-inner">' +
+        '<div class="heatmap-months">' + monthsRow + '</div>' +
+        '<div class="heatmap-grid">' + cells + '</div>' +
+      '</div>' +
+    '</div>' +
+    legend +
+  '</div>';
 }
 
 function jumpToDay(dateStr) {
@@ -1905,36 +2092,8 @@ function renderPrnStats() {
   for (const r of rows) {
     html += '<div class="per-med-row">' +
       '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + r.med.color + ';margin-right:8px"></span>' + escapeHtml(r.med.name) + '</span>' +
-      '<span class="per-med-pct">' + r.count + ' ' + pluralPrn(r.count) + '</span>' +
+      '<span class="per-med-pct">' + r.count + ' ' + pluralDoses(r.count) + '</span>' +
     '</div>';
-  }
-  html += '</div>';
-  return html;
-}
-
-function renderDiaryStats() {
-  const today = new Date(); today.setHours(0,0,0,0);
-  const rows = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(today); d.setDate(d.getDate() - i);
-    const ds = fmt(d);
-    const entry = state.diary && state.diary[ds];
-    if (entry && Object.keys(entry).length) rows.push({ ds, entry });
-  }
-  if (rows.length === 0) return '';
-  let html = '<div class="section-header" style="margin-top:20px">Дневник (7 дней)</div><div class="settings-group">';
-  for (const { ds, entry } of rows) {
-    const parts = [];
-    if (entry.mood) parts.push(MOOD_EMOJIS[entry.mood-1]);
-    if (entry.systolic && entry.diastolic) parts.push(entry.systolic + '/' + entry.diastolic);
-    if (entry.pulse) parts.push('♥ ' + entry.pulse);
-    if (entry.temp) parts.push(entry.temp + '°');
-    const left = formatShortDate(ds) + (parts.length ? ' · ' + parts.join(' · ') : '');
-    const right = entry.note ? (entry.note.length > 22 ? entry.note.slice(0, 22) + '…' : entry.note) : '';
-    html += '<button class="settings-row" onclick="openDiaryModal(\'' + ds + '\')" style="font-size:14px">' +
-      '<span>' + escapeHtml(left) + '</span>' +
-      '<span class="settings-value" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(right) + '</span>' +
-    '</button>';
   }
   html += '</div>';
   return html;
@@ -1942,7 +2101,7 @@ function renderDiaryStats() {
 
 function renderStatsContent() {
   if (state.medications.length === 0) {
-    return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавьте лекарства и отмечайте приёмы</div></div>';
+    return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавь лекарства и отмечай приёмы</div></div>';
   }
 
   const s = computeStats();
@@ -1980,8 +2139,6 @@ function renderStatsContent() {
   }
 
   html += renderPrnStats();
-  html += renderDiaryStats();
-
   return html;
 }
 
@@ -1992,11 +2149,13 @@ function renderMedCard(med, isArchived) {
       med.schedule.days.map(d => WEEKDAYS[d]).join(', '));
   const timesStr = med.schedule.times.join(', ');
   const pills = getPillsDisplay(med);
+  const ppd = Math.max(1, parseInt(med.pillsPerDose, 10) || 1);
 
   const mealLabel = MEAL_LABELS[med.meal || 'none'] || '';
   const dosageParts = [];
   if (med.dosage) dosageParts.push(escapeHtml(med.dosage));
   if (mealLabel) dosageParts.push(mealLabel);
+  if (ppd > 1) dosageParts.push('по ' + ppd + ' таб.');
   const dosageLine = dosageParts.join(' · ');
 
   const scheduleLine = med.prn
@@ -2004,25 +2163,41 @@ function renderMedCard(med, isArchived) {
     : (daysStr + ' · ' + timesStr);
 
   let courseHtml = '';
-  if (!isArchived && !med.prn) {
+  if (isArchived) {
+    const reason = getArchivedReason(med);
+    if (reason) courseHtml = '<div class="med-course ended">' + escapeHtml(reason) + '</div>';
+  } else if (!med.prn) {
     const s = med.schedule;
+    const prog = getCourseProgress(med);
+    const cyclePart = (s.cycle && s.cycle.onDays > 0) ? ('Цикл: ' + s.cycle.onDays + '/' + (s.cycle.offDays || 0)) : '';
     const parts = [];
-    if (s.startDate && s.endDate) parts.push('Курс: ' + formatShortDate(s.startDate) + ' – ' + formatShortDate(s.endDate));
-    else if (s.startDate) parts.push('Курс с ' + formatShortDate(s.startDate));
-    else if (s.endDate) parts.push('До ' + formatShortDate(s.endDate));
-    if (s.cycle && s.cycle.onDays > 0) {
-      parts.push('Цикл: ' + s.cycle.onDays + ' через ' + (s.cycle.offDays || 0));
+    let bar = '';
+    if (prog) {
+      if (prog.mode === 'range') {
+        parts.push('Курс: день ' + prog.dayNum + ' из ' + prog.total + (prog.daysLeft > 0 ? ' · осталось ' + prog.daysLeft + ' дн.' : ''));
+        bar = '<div class="course-progress"><div class="course-progress-fill" style="width:' + prog.pct + '%"></div></div>';
+      } else if (prog.mode === 'start') {
+        parts.push('Курс: день ' + prog.dayNum);
+      } else if (prog.mode === 'end') {
+        parts.push('До ' + formatShortDate(s.endDate) + (prog.daysLeft > 0 ? ' · осталось ' + prog.daysLeft + ' дн.' : ''));
+      }
     }
+    if (cyclePart) parts.push(cyclePart);
     if (parts.length > 0) {
-      courseHtml = '<div class="med-course' + (s.cycle ? ' cycle' : '') + '">' + parts.join(' · ') + '</div>';
+      courseHtml = '<div class="med-course' + (s.cycle ? ' cycle' : '') + '">' + escapeHtml(parts.join(' · ')) + '</div>' + bar;
     }
   }
 
   let pillsHtml = '';
   if (pills) {
-    const text = pills.left <= 0
-      ? 'Нет таблеток'
-      : 'Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '');
+    let text;
+    if (pills.left <= 0) {
+      text = 'Нет таблеток';
+    } else if (med.prn) {
+      text = 'Осталось: ' + pills.left + ' таб.';
+    } else {
+      text = 'Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '');
+    }
     pillsHtml = '<div class="med-pills-row">' +
       '<div class="med-pills' + (pills.low ? ' low' : '') + '">' + text + '</div>' +
       (!isArchived ? '<button class="med-pills-add" onclick="event.stopPropagation(); openPillsRefillModal(\'' + med.id + '\')" aria-label="Пополнить">+</button>' : '') +
@@ -2047,8 +2222,12 @@ function renderMedCard(med, isArchived) {
 }
 
 function renderMeds() {
-  const active = state.medications.filter(m => !isMedArchived(m));
-  const archived = state.medications.filter(m => isMedArchived(m));
+  const active = state.medications
+    .filter(m => !isMedArchived(m))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }));
+  const archived = state.medications
+    .filter(m => isMedArchived(m))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }));
 
   let html = '<div class="view">' +
     '<div class="nav-header">' +
@@ -2061,7 +2240,7 @@ function renderMeds() {
     html += '<div class="empty-state">' +
       '<div class="empty-icon">💊</div>' +
       '<div class="empty-title">Пока нет лекарств</div>' +
-      '<div class="empty-sub">Нажмите «+» в правом верхнем углу, чтобы добавить</div>' +
+      '<div class="empty-sub">Нажми «+» в правом верхнем углу, чтобы добавить</div>' +
     '</div>';
   } else {
     if (active.length > 0) {
@@ -2100,7 +2279,6 @@ function renderSettings() {
   const themes = [
     { id: 'light', label: 'Светлая' },
     { id: 'dark', label: 'Тёмная' },
-    { id: 'pink', label: 'Розовая' },
     { id: 'auto', label: 'Как в системе' },
   ];
   const themeRows = themes.map(t =>
@@ -2123,7 +2301,7 @@ function renderSettings() {
     '<div class="settings-section">' +
       '<div class="section-header">Профиль</div>' +
       '<div class="settings-group">' +
-        '<button class="settings-row" onclick="openNameModal()"><span>Имя</span><span class="settings-value">' + escapeHtml(state.settings.userName || '—') + ' ›</span></button>' +
+        '<button class="settings-row" onclick="openNameModal()"><span>Твоё имя</span><span class="settings-value">' + escapeHtml(state.settings.userName || '—') + ' ›</span></button>' +
       '</div>' +
     '</div>' +
 
@@ -2136,7 +2314,7 @@ function renderSettings() {
         '</div>' +
       '</div>' +
       (!notifSupported ? '<div class="settings-footer" style="text-align:left;padding:8px 4px">Уведомления не поддерживаются этим браузером.</div>' :
-       '<div class="settings-footer" style="text-align:left;padding:8px 4px">Напоминание придёт примерно за 5–10 минут до приёма. На iOS уведомления работают только в установленном на домашний экран приложении (iOS 16.4+).</div>') +
+       '<div class="settings-footer" style="text-align:left;padding:8px 4px">Напоминание придёт примерно за 5–10 минут до приёма. На iOS уведомления работают, только если ты добавишь приложение на домашний экран (iOS 16.4+).</div>') +
     '</div>' +
 
     '<div class="settings-section">' +
@@ -2162,7 +2340,7 @@ function renderSettings() {
       '</div>' +
     '</div>' +
 
-    '<div class="settings-footer">Все данные хранятся только на вашем устройстве.<br>Регулярно делайте экспорт для резервной копии.</div>' +
+    '<div class="settings-footer">Все данные хранятся только на твоём устройстве.<br>Регулярно делай экспорт для резервной копии.</div>' +
   '</div>';
 }
 
@@ -2180,19 +2358,15 @@ function switchTab(tab) {
 
 function switchHistoryView(view) {
   if (historyView === view) return;
-  const order = ['calendar', 'stats'];
-  const fromIdx = order.indexOf(historyView);
-  const toIdx = order.indexOf(view);
-  const dir = toIdx > fromIdx ? 'left' : 'right';
   historyView = view;
-  render(false, dir);
+  render(true);
   window.scrollTo(0, 0);
 }
 
 function openStatsFromToday() {
   currentTab = 'history';
   historyView = 'stats';
-  render(false, 'left');
+  render(true);
   window.scrollTo(0, 0);
 }
 
@@ -2224,8 +2398,10 @@ function goToday() {
   calendarDate = new Date(); calendarDate.setDate(1);
   selectedDate = new Date();
   state.settings.selectedDate = fmt(selectedDate);
+  if (currentTab === 'history') historyView = 'calendar';
   save();
   render();
+  window.scrollTo(0, 0);
 }
 
 function selectDay(dateStr) {
@@ -2236,9 +2412,99 @@ function selectDay(dateStr) {
   render();
 }
 
+// ============ MONTH/YEAR PICKER ============
+let _pickerYear = null;
+let _pickerMonth = null;
+
+function openMonthYearPicker() {
+  editingMed = null;
+  _snoozeTarget = null;
+  _pickerYear = calendarDate.getFullYear();
+  _pickerMonth = calendarDate.getMonth();
+
+  const baseYear = new Date().getFullYear();
+  const minYear = Math.min(baseYear - 15, _pickerYear);
+  const maxYear = Math.max(baseYear + 10, _pickerYear);
+  const years = [];
+  for (let y = minYear; y <= maxYear; y++) years.push(y);
+
+  const monthsHtml = MONTHS.map((name, i) =>
+    '<button class="picker-item' + (i === _pickerMonth ? ' active' : '') + '" data-month="' + i + '" onclick="setPickerMonth(' + i + ')">' + name + '</button>'
+  ).join('');
+  const yearsHtml = years.map(y =>
+    '<button class="picker-item' + (y === _pickerYear ? ' active' : '') + '" data-year="' + y + '" onclick="setPickerYear(' + y + ')">' + y + '</button>'
+  ).join('');
+
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Месяц и год</div>' +
+      '<button class="modal-save" onclick="confirmMonthYearPicker()">Готово</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="picker-columns">' +
+        '<div>' +
+          '<div class="picker-col-title">Месяц</div>' +
+          '<div class="picker-column" id="picker-months">' + monthsHtml + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="picker-col-title">Год</div>' +
+          '<div class="picker-column" id="picker-years">' + yearsHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  openModal();
+
+  setTimeout(() => {
+    const center = (id) => {
+      const col = document.getElementById(id);
+      if (!col) return;
+      const active = col.querySelector('.picker-item.active');
+      if (!active) return;
+      const colRect = col.getBoundingClientRect();
+      const actRect = active.getBoundingClientRect();
+      col.scrollTop += (actRect.top - colRect.top) - col.clientHeight / 2 + active.offsetHeight / 2;
+    };
+    center('picker-months');
+    center('picker-years');
+  }, 380);
+}
+
+function setPickerMonth(m) {
+  _pickerMonth = m;
+  const col = document.getElementById('picker-months');
+  if (!col) return;
+  col.querySelectorAll('.picker-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.month, 10) === m);
+  });
+}
+
+function setPickerYear(y) {
+  _pickerYear = y;
+  const col = document.getElementById('picker-years');
+  if (!col) return;
+  col.querySelectorAll('.picker-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.year, 10) === y);
+  });
+}
+
+function confirmMonthYearPicker() {
+  if (_pickerYear == null || _pickerMonth == null) { closeModal(); return; }
+  const newMonth = new Date(_pickerYear, _pickerMonth, 1);
+  calendarDate = newMonth;
+  const day = selectedDate.getDate();
+  const lastDay = new Date(_pickerYear, _pickerMonth + 1, 0).getDate();
+  selectedDate = new Date(_pickerYear, _pickerMonth, Math.min(day, lastDay));
+  state.settings.selectedDate = fmt(selectedDate);
+  save();
+  closeModal();
+  render();
+}
+
 // ============ MODAL ============
 let editingMed = null;
-let _diaryMood = null;
+let _snoozeTarget = null;
 
 function openModal() {
   document.getElementById('modal-backdrop').classList.add('open');
@@ -2255,7 +2521,7 @@ function closeModal() {
   document.body.style.overflow = '';
   editingMed = null;
   modalTouch = null;
-  _diaryMood = null;
+  _snoozeTarget = null;
 }
 
 function openNameModal() {
@@ -2264,12 +2530,12 @@ function openNameModal() {
     '<div class="modal-handle"></div>' +
     '<div class="modal-header">' +
       '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
-      '<div class="modal-title">Ваше имя</div>' +
+      '<div class="modal-title">Твоё имя</div>' +
       '<button class="modal-save" onclick="saveNameModal()">Готово</button>' +
     '</div>' +
     '<div class="modal-body">' +
       '<div class="form-section">' +
-        '<label class="form-label">Как к вам обращаться?</label>' +
+        '<label class="form-label">Как к тебе обращаться?</label>' +
         '<input class="form-input" id="f-name-edit" type="text" value="' + escapeHtml(currentName) + '" placeholder="Имя" autocomplete="off">' +
       '</div>' +
     '</div>';
@@ -2279,7 +2545,7 @@ function openNameModal() {
 
 function saveNameModal() {
   const v = document.getElementById('f-name-edit').value.trim();
-  if (!v) { alert('Введите имя'); return; }
+  if (!v) { alert('Введи имя'); return; }
   state.settings.userName = v;
   save();
   closeModal();
@@ -2290,6 +2556,7 @@ function openPillsRefillModal(medId) {
   const med = state.medications.find(m => m.id === medId);
   if (!med) return;
   editingMed = null;
+  _snoozeTarget = null;
   document.getElementById('modal').innerHTML =
     '<div class="modal-handle"></div>' +
     '<div class="modal-header">' +
@@ -2316,13 +2583,48 @@ function confirmPillsRefill(medId) {
   if (!med) return;
   const input = document.getElementById('f-refill');
   const n = parseInt(input.value, 10);
-  if (isNaN(n) || n <= 0) { alert('Введите число больше 0'); return; }
+  if (isNaN(n) || n <= 0) { alert('Введи число больше 0'); return; }
   med.pillsLeft = (med.pillsLeft || 0) + n;
   delete med.pillsEmptyAfter;
   save();
   closeModal();
   render();
   showToast('Добавлено ' + n + ' табл.');
+}
+
+function openSnoozeModal(dateStr, doseKey) {
+  const doses = getDosesForDate(new Date(dateStr + 'T00:00:00'));
+  const dose = doses.find(d => d.key === doseKey);
+  const medName = dose ? dose.med.name : '';
+  editingMed = null;
+  _snoozeTarget = { dateStr, doseKey };
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Отложить</div>' +
+      '<div style="min-width:52px"></div>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      (medName ? '<div class="form-hint" style="margin-top:0;margin-bottom:12px;font-size:14px;color:var(--text)">' + escapeHtml(medName) + '</div>' : '') +
+      '<button class="unarchive-btn" style="margin-bottom:8px" onclick="applySnooze(10)">Через 10 минут</button>' +
+      '<button class="unarchive-btn" style="margin-bottom:8px;background:var(--fill);color:var(--text)" onclick="applySnooze(30)">Через 30 минут</button>' +
+      '<button class="unarchive-btn" style="margin-bottom:0;background:var(--fill);color:var(--text)" onclick="applySnooze(60)">Через 1 час</button>' +
+    '</div>';
+  openModal();
+}
+
+function applySnooze(minutes) {
+  if (!_snoozeTarget) return;
+  const { dateStr, doseKey } = _snoozeTarget;
+  const key = getSnoozeKey(dateStr, doseKey);
+  if (!state.snoozes) state.snoozes = {};
+  state.snoozes[key] = { until: Date.now() + minutes * 60000, notified: false };
+  save();
+  _snoozeTarget = null;
+  closeModal();
+  render(false);
+  showToast('Отложено на ' + (minutes >= 60 ? '1 ч' : minutes + ' мин'));
 }
 
 function openMedModal(medId) {
@@ -2335,14 +2637,17 @@ function openMedModal(medId) {
     if (editingMed.schedule.endDate === undefined) editingMed.schedule.endDate = null;
     if (editingMed.schedule.cycle === undefined) editingMed.schedule.cycle = null;
     if (editingMed.pillsLeft === undefined) editingMed.pillsLeft = null;
+    if (editingMed.pillsPerDose === undefined) editingMed.pillsPerDose = 1;
     if (editingMed.meal === undefined) editingMed.meal = 'none';
     if (editingMed.expiry === undefined) editingMed.expiry = null;
     if (editingMed.prn === undefined) editingMed.prn = false;
     if (editingMed.prnInterval === undefined) editingMed.prnInterval = null;
+    if (!editingMed.createdAt) editingMed.createdAt = todayStr();
   } else {
     editingMed = {
       id: uid(), name: '', dosage: '', color: COLORS[0], note: '', pillsLeft: null,
-      meal: 'none', expiry: null, prn: false, prnInterval: null,
+      pillsPerDose: 1, meal: 'none', expiry: null, prn: false, prnInterval: null,
+      createdAt: todayStr(),
       schedule: {
         days: [0,1,2,3,4,5,6], times: ['08:00'],
         startDate: null, endDate: null, cycle: null
@@ -2413,7 +2718,7 @@ function renderMedModal() {
       '<div class="form-section">' +
         '<label class="form-label">Мин. интервал (часов)</label>' +
         '<input class="form-input" id="f-prn-interval" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Не ограничен" value="' + (med.prnInterval != null ? med.prnInterval : '') + '">' +
-        '<div class="form-hint">Необязательно. Например, 4 — не чаще, чем раз в 4 часа.</div>' +
+        '<div class="form-hint">Необязательно. Например, 4 — не чаще раза в 4 часа.</div>' +
       '</div>';
   } else {
     const isCourse = !!(s.startDate || s.endDate);
@@ -2439,7 +2744,7 @@ function renderMedModal() {
             '<input class="form-input" type="date" id="f-end-date" value="' + (s.endDate || '') + '" onchange="captureFormValues()">' +
           '</div>' +
         '</div>' +
-        '<div class="form-hint">Оставьте «Конец» пустым, чтобы курс был бессрочным.</div>';
+        '<div class="form-hint">Оставь «Конец» пустым, чтобы курс был бессрочным.</div>';
 
       periodHtml +=
         '<label class="form-check-row">' +
@@ -2460,7 +2765,7 @@ function renderMedModal() {
                 '<input class="form-input" type="number" min="0" id="f-cycle-off" value="' + (s.cycle.offDays || 0) + '" onchange="captureFormValues()">' +
               '</div>' +
             '</div>' +
-            '<div class="form-hint">Цикл начнётся с даты начала приёма. Пример: 7 / 7 = неделю пьём, неделю отдыхаем.</div>' +
+            '<div class="form-hint">Цикл начнётся с даты начала приёма. Например, 7 / 7 — неделю пьёшь, неделю отдыхаешь.</div>' +
           '</div>';
       }
     }
@@ -2497,7 +2802,7 @@ function renderMedModal() {
       '<button class="modal-save" onclick="saveMedFromForm()">Сохранить</button>' +
     '</div>' +
     '<div class="modal-body">' +
-      (archivedReason ? '<div class="archive-notice">В архиве: ' + archivedReason + '</div>' : '') +
+      (archivedReason ? '<div class="archive-notice">В архиве: ' + escapeHtml(archivedReason) + '</div>' : '') +
       '<div class="form-section">' +
         '<label class="form-label">Название *</label>' +
         '<input class="form-input" id="f-name" type="text" placeholder="Например, Витамин D" value="' + escapeHtml(med.name) + '" autocomplete="off">' +
@@ -2518,9 +2823,14 @@ function renderMedModal() {
       '</div>' +
       scheduleHtml +
       '<div class="form-section">' +
+        '<label class="form-label">Таблеток за приём</label>' +
+        '<input class="form-input" id="f-pills-per-dose" type="number" min="1" step="1" inputmode="numeric" value="' + (med.pillsPerDose || 1) + '">' +
+        '<div class="form-hint">Сколько таблеток списывать за один приём.</div>' +
+      '</div>' +
+      '<div class="form-section">' +
         '<label class="form-label">Осталось таблеток</label>' +
         '<input class="form-input" id="f-pills" type="number" min="0" inputmode="numeric" placeholder="Не отслеживается" value="' + (med.pillsLeft != null ? med.pillsLeft : '') + '">' +
-        '<div class="form-hint">Оставьте пустым, чтобы не отслеживать. При нуле лекарство уйдёт в архив.</div>' +
+        '<div class="form-hint">Оставь пустым, чтобы не отслеживать. При нуле лекарство уйдёт в архив.</div>' +
       '</div>' +
       '<div class="form-section">' +
         '<label class="form-label">Годен до (необязательно)</label>' +
@@ -2554,6 +2864,11 @@ function captureFormValues() {
   const sd = document.getElementById('f-start-date'); if (sd) editingMed.schedule.startDate = sd.value || null;
   const ed = document.getElementById('f-end-date'); if (ed) editingMed.schedule.endDate = ed.value || null;
   const ex = document.getElementById('f-expiry'); if (ex) editingMed.expiry = ex.value || null;
+  const ppd = document.getElementById('f-pills-per-dose');
+  if (ppd) {
+    const v = parseInt(ppd.value, 10);
+    editingMed.pillsPerDose = (!isNaN(v) && v >= 1) ? v : 1;
+  }
   const pri = document.getElementById('f-prn-interval');
   if (pri) {
     const raw = pri.value.trim().replace(',', '.');
@@ -2692,7 +3007,7 @@ function updateTime(i, val) { editingMed.schedule.times[i] = val; }
 
 function saveMedFromForm() {
   captureFormValues();
-  if (!editingMed.name.trim()) { alert('Введите название лекарства'); return; }
+  if (!editingMed.name.trim()) { alert('Введи название лекарства'); return; }
 
   const s = editingMed.schedule;
 
@@ -2704,8 +3019,8 @@ function saveMedFromForm() {
     if (!s.times || s.times.length === 0) s.times = ['08:00'];
   } else {
     delete editingMed.prnInterval;
-    if (s.days.length === 0) { alert('Выберите хотя бы один день'); return; }
-    if (s.times.length === 0) { alert('Добавьте хотя бы одно время'); return; }
+    if (s.days.length === 0) { alert('Выбери хотя бы один день'); return; }
+    if (s.times.length === 0) { alert('Добавь хотя бы одно время'); return; }
     if (s.startDate && s.endDate && s.startDate > s.endDate) {
       alert('Дата окончания курса должна быть позже даты начала');
       return;
@@ -2725,6 +3040,9 @@ function saveMedFromForm() {
     s.times = [...new Set(s.times.filter(t => t))].sort();
     s.days.sort((a,b) => a-b);
   }
+
+  if (!editingMed.pillsPerDose || editingMed.pillsPerDose < 1) editingMed.pillsPerDose = 1;
+  if (!editingMed.createdAt) editingMed.createdAt = todayStr();
 
   const pillsInput = document.getElementById('f-pills');
   if (pillsInput) {
@@ -2755,102 +3073,8 @@ function saveMedFromForm() {
 }
 
 function deleteMed(id) {
-  if (!confirm('Удалить это лекарство? Все отметки приёма останутся в истории.')) return;
+  if (!confirm('Удалить это лекарство? Отметки приёма останутся в истории.')) return;
   state.medications = state.medications.filter(m => m.id !== id);
-  save();
-  closeModal();
-  render();
-}
-
-// ============ DIARY MODAL ============
-function openDiaryModal(dateStr) {
-  const entry = (state.diary && state.diary[dateStr]) || {};
-  _diaryMood = entry.mood || null;
-  const moodBtns = MOOD_EMOJIS.map((emo, i) =>
-    '<button type="button" class="mood-btn ' + (_diaryMood === i + 1 ? 'active' : '') + '" data-mood="' + (i + 1) + '" onclick="setDiaryMood(' + (i + 1) + ')">' + emo + '</button>'
-  ).join('');
-  const hasEntry = Object.keys(entry).length > 0;
-
-  document.getElementById('modal').innerHTML =
-    '<div class="modal-handle"></div>' +
-    '<div class="modal-header">' +
-      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
-      '<div class="modal-title">Дневник · ' + formatShortDate(dateStr) + '</div>' +
-      '<button class="modal-save" onclick="saveDiaryModal(\'' + dateStr + '\')">Сохранить</button>' +
-    '</div>' +
-    '<div class="modal-body">' +
-      '<div class="form-section">' +
-        '<label class="form-label">Самочувствие</label>' +
-        '<div class="mood-picker">' + moodBtns + '</div>' +
-      '</div>' +
-      '<div class="form-section">' +
-        '<label class="form-label">Давление</label>' +
-        '<div class="form-row-2">' +
-          '<input class="form-input" id="d-sys" type="number" inputmode="numeric" placeholder="Верхнее" value="' + (entry.systolic || '') + '">' +
-          '<input class="form-input" id="d-dia" type="number" inputmode="numeric" placeholder="Нижнее" value="' + (entry.diastolic || '') + '">' +
-        '</div>' +
-      '</div>' +
-      '<div class="form-section">' +
-        '<label class="form-label">Пульс</label>' +
-        '<input class="form-input" id="d-pulse" type="number" inputmode="numeric" placeholder="Ударов в минуту" value="' + (entry.pulse || '') + '">' +
-      '</div>' +
-      '<div class="form-section">' +
-        '<label class="form-label">Температура</label>' +
-        '<input class="form-input" id="d-temp" type="number" step="0.1" inputmode="decimal" placeholder="36.6" value="' + (entry.temp != null ? entry.temp : '') + '">' +
-      '</div>' +
-      '<div class="form-section">' +
-        '<label class="form-label">Заметка</label>' +
-        '<textarea class="form-input form-textarea" id="d-note" placeholder="Что-то ещё?">' + escapeHtml(entry.note || '') + '</textarea>' +
-      '</div>' +
-      (hasEntry ? '<button class="delete-btn" onclick="clearDiary(\'' + dateStr + '\')">Очистить запись</button>' : '') +
-    '</div>';
-  openModal();
-}
-
-function setDiaryMood(n) {
-  _diaryMood = (_diaryMood === n) ? null : n;
-  document.querySelectorAll('.mood-btn').forEach(b => {
-    b.classList.toggle('active', parseInt(b.dataset.mood, 10) === _diaryMood);
-  });
-}
-
-function saveDiaryModal(dateStr) {
-  const noteEl = document.getElementById('d-note');
-  const sysEl = document.getElementById('d-sys');
-  const diaEl = document.getElementById('d-dia');
-  const pulseEl = document.getElementById('d-pulse');
-  const tempEl = document.getElementById('d-temp');
-
-  const obj = {};
-  if (_diaryMood) obj.mood = _diaryMood;
-  const note = noteEl ? noteEl.value.trim() : '';
-  if (note) obj.note = note;
-  const sysRaw = sysEl ? sysEl.value.trim() : '';
-  const diaRaw = diaEl ? diaEl.value.trim() : '';
-  const sys = sysRaw ? parseInt(sysRaw, 10) : null;
-  const dia = diaRaw ? parseInt(diaRaw, 10) : null;
-  if (sys != null && !isNaN(sys)) obj.systolic = sys;
-  if (dia != null && !isNaN(dia)) obj.diastolic = dia;
-  const pulseRaw = pulseEl ? pulseEl.value.trim() : '';
-  const pulse = pulseRaw ? parseInt(pulseRaw, 10) : null;
-  if (pulse != null && !isNaN(pulse)) obj.pulse = pulse;
-  const tempRaw = tempEl ? tempEl.value.trim().replace(',', '.') : '';
-  const temp = tempRaw ? parseFloat(tempRaw) : null;
-  if (temp != null && !isNaN(temp)) obj.temp = temp;
-
-  if (Object.keys(obj).length === 0) {
-    if (state.diary) delete state.diary[dateStr];
-  } else {
-    if (!state.diary) state.diary = {};
-    state.diary[dateStr] = obj;
-  }
-  save();
-  closeModal();
-  render();
-}
-
-function clearDiary(dateStr) {
-  if (state.diary) delete state.diary[dateStr];
   save();
   closeModal();
   render();
@@ -2860,6 +3084,8 @@ function clearDiary(dateStr) {
 function openReportModal() {
   const end = todayStr();
   const start = fmt(new Date(Date.now() - 29 * 86400000));
+  editingMed = null;
+  _snoozeTarget = null;
   document.getElementById('modal').innerHTML =
     '<div class="modal-handle"></div>' +
     '<div class="modal-header">' +
@@ -2880,7 +3106,7 @@ function openReportModal() {
           '<div><label class="form-label form-label-sm">С</label><input class="form-input" type="date" id="r-start" value="' + start + '"></div>' +
           '<div><label class="form-label form-label-sm">По</label><input class="form-input" type="date" id="r-end" value="' + end + '"></div>' +
         '</div>' +
-        '<div class="form-hint">Откроется системное окно печати — выберите «Сохранить в PDF» или отправьте на печать.</div>' +
+        '<div class="form-hint">Откроется системное окно печати — выбери «Сохранить в PDF» или отправь на печать.</div>' +
       '</div>' +
     '</div>';
   openModal();
@@ -2910,7 +3136,7 @@ function generateReport() {
   const eEl = document.getElementById('r-end');
   const s = sEl ? sEl.value : '';
   const e = eEl ? eEl.value : '';
-  if (!s || !e) { alert('Выберите период'); return; }
+  if (!s || !e) { alert('Выбери период'); return; }
   if (s > e) { alert('Дата начала должна быть раньше даты окончания'); return; }
   closeModal();
   buildAndPrintReport(s, e);
@@ -2921,14 +3147,11 @@ function buildAndPrintReport(startStr, endStr) {
   const startDate = new Date(startStr + 'T00:00:00');
   const endDate = new Date(endStr + 'T00:00:00');
   const today = new Date(); today.setHours(0,0,0,0);
-  const todayS = fmt(today);
 
   let totalDoses = 0, takenDoses = 0;
   let prnCount = 0;
-  let diaryCount = 0;
   const schedRows = [];
   const prnRows = [];
-  const diaryRows = [];
 
   const cur = new Date(startDate);
   while (cur <= endDate) {
@@ -2963,20 +3186,6 @@ function buildAndPrintReport(startStr, endStr) {
       }
     }
 
-    const de = state.diary && state.diary[ds];
-    if (de && Object.keys(de).length > 0) {
-      diaryCount++;
-      const bp = (de.systolic && de.diastolic) ? (de.systolic + '/' + de.diastolic) : (de.systolic || de.diastolic || '');
-      diaryRows.push([
-        dateLabel,
-        de.mood ? MOOD_EMOJIS[de.mood - 1] : '',
-        bp,
-        de.pulse ? String(de.pulse) : '',
-        de.temp != null ? String(de.temp) : '',
-        escapeHtml(de.note || '')
-      ]);
-    }
-
     cur.setDate(cur.getDate() + 1);
   }
 
@@ -2987,6 +3196,7 @@ function buildAndPrintReport(startStr, endStr) {
   let medsRows = '';
   for (const med of state.medications) {
     const mealLabel = MEAL_LABELS[med.meal || 'none'] || '—';
+    const ppd = Math.max(1, parseInt(med.pillsPerDose, 10) || 1);
     let mode;
     if (med.prn) {
       mode = 'По потребности' + (med.prnInterval ? ' (не чаще 1 раза в ' + formatInterval(med.prnInterval) + ')' : '');
@@ -3003,9 +3213,9 @@ function buildAndPrintReport(startStr, endStr) {
       }
     }
     medsRows += '<tr><td>' + escapeHtml(med.name) + '</td><td>' + escapeHtml(med.dosage || '—') +
-      '</td><td>' + escapeHtml(mealLabel) + '</td><td>' + escapeHtml(mode) + '</td></tr>';
+      '</td><td>' + ppd + '</td><td>' + escapeHtml(mealLabel) + '</td><td>' + escapeHtml(mode) + '</td></tr>';
   }
-  if (!medsRows) medsRows = '<tr><td colspan="4" class="pr-muted">Нет лекарств</td></tr>';
+  if (!medsRows) medsRows = '<tr><td colspan="5" class="pr-muted">Нет лекарств</td></tr>';
 
   function tableHtml(headers, rows, emptyText) {
     if (rows.length === 0) return '<div class="pr-muted">' + emptyText + '</div>';
@@ -3025,18 +3235,15 @@ function buildAndPrintReport(startStr, endStr) {
     '<div class="pr-summary">' +
       '<div class="pr-sum-card"><div class="pr-sum-val">' + pct + '%</div><div class="pr-sum-label">выполнено приёмов по расписанию (' + takenDoses + ' из ' + totalDoses + ')</div></div>' +
       '<div class="pr-sum-card"><div class="pr-sum-val">' + prnCount + '</div><div class="pr-sum-label">приёмов по потребности</div></div>' +
-      '<div class="pr-sum-card"><div class="pr-sum-val">' + diaryCount + '</div><div class="pr-sum-label">записей дневника</div></div>' +
     '</div>' +
     '<div class="pr-section"><h2>Лекарства</h2>' +
-      '<table class="pr-table"><thead><tr><th>Название</th><th>Дозировка</th><th>Приём пищи</th><th>Режим</th></tr></thead><tbody>' + medsRows + '</tbody></table>' +
+      '<table class="pr-table"><thead><tr><th>Название</th><th>Дозировка</th><th>Таб./приём</th><th>Приём пищи</th><th>Режим</th></tr></thead><tbody>' + medsRows + '</tbody></table>' +
     '</div>' +
     '<div class="pr-section"><h2>Приёмы по расписанию</h2>' +
       tableHtml(['Дата','Время','Лекарство','Дозировка','Статус'], schedRows, 'Нет приёмов за период') +
     '</div>' +
     (prnRows.length ? '<div class="pr-section"><h2>Приёмы по потребности</h2>' +
       tableHtml(['Дата','Время','Лекарство','Дозировка'], prnRows, '') + '</div>' : '') +
-    (diaryRows.length ? '<div class="pr-section"><h2>Дневник самочувствия</h2>' +
-      tableHtml(['Дата','Самочувствие','АД','Пульс','Температура','Заметка'], diaryRows, '') + '</div>' : '') +
     '<div class="pr-foot">Данные введены пользователем в приложении «Таблетки». Отчёт носит информационный характер и не является медицинским заключением.</div>';
 
   window.print();
@@ -3095,6 +3302,15 @@ function checkUpcomingDoses() {
   const notified = state.settings.notifications.notifiedKeys || {};
   let changed = false;
 
+  const pruneBefore = fmt(new Date(Date.now() - 7 * 86400000));
+  for (const k of Object.keys(notified)) {
+    const ds = k.split('|')[0];
+    if (ds < pruneBefore) {
+      delete notified[k];
+      changed = true;
+    }
+  }
+
   for (const dose of doses) {
     if (dose.taken) continue;
     const [h, m] = dose.time.split(':').map(Number);
@@ -3114,7 +3330,8 @@ function checkUpcomingDoses() {
             reg.showNotification(title, {
               body, icon: 'icon.svg', badge: 'icon.svg',
               tag: 'dose-' + notifKey,
-              data: { doseKey: dose.key, dateStr: today }
+              data: { doseKey: dose.key, dateStr: today },
+              actions: [{ action: 'snooze', title: 'Отложить 15 мин' }]
             });
           });
         } else {
@@ -3134,7 +3351,62 @@ function checkUpcomingDoses() {
   }
 }
 
-setInterval(checkUpcomingDoses, 60000);
+function checkSnoozes() {
+  if (!state.snoozes) return;
+  const now = Date.now();
+  const today = todayStr();
+  let changed = false;
+  let shouldRender = false;
+
+  for (const key of Object.keys(state.snoozes)) {
+    const parts = key.split('|');
+    const dateStr = parts[0];
+    const doseKey = parts.slice(1).join('|');
+    if (dateStr < today) { delete state.snoozes[key]; changed = true; continue; }
+    const entry = state.snoozes[key];
+    if (!entry) continue;
+    const taken = !!(state.intakes[dateStr] && state.intakes[dateStr][doseKey]);
+    if (taken) { delete state.snoozes[key]; changed = true; continue; }
+    if (entry.notified) continue;
+
+    if (now >= entry.until) {
+      entry.notified = true;
+      changed = true;
+      shouldRender = true;
+
+      const [medId, time] = doseKey.split('|');
+      const med = state.medications.find(m => m.id === medId);
+
+      if (state.settings.notifications && state.settings.notifications.enabled &&
+          'Notification' in window && Notification.permission === 'granted') {
+        const title = '💊 ' + (med ? med.name : 'Напоминание');
+        const body = 'Отложенный приём' + (med && med.dosage ? ' · ' + med.dosage : '') + ' (' + time + ')';
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(reg => {
+              reg.showNotification(title, {
+                body, icon: 'icon.svg', badge: 'icon.svg',
+                tag: 'snooze-' + key,
+                data: { dateStr, doseKey },
+                actions: [{ action: 'snooze', title: 'Отложить 15 мин' }]
+              });
+            });
+          } else {
+            new Notification(title, { body, icon: 'icon.svg', tag: 'snooze-' + key });
+          }
+        } catch(e) { console.error(e); }
+      }
+    }
+  }
+
+  if (changed) save();
+  if (shouldRender && !document.getElementById('modal').classList.contains('open')) {
+    const todayNow = todayStr();
+    if (currentTab === 'today' || (currentTab === 'history' && historyView === 'calendar' && fmt(selectedDate) === todayNow)) {
+      render(false);
+    }
+  }
+}
 
 // ============ IMPORT/EXPORT ============
 function exportData() {
@@ -3211,15 +3483,16 @@ function importData(input) {
         medications: data.medications,
         intakes: data.intakes,
         prnIntakes: data.prnIntakes || {},
-        diary: data.diary || {},
+        snoozes: data.snoozes || {},
         settings: data.settings || {}
       };
+      runMigrations();
       save();
       applyTheme();
       render();
-      alert('Импорт завершён успешно');
+      alert('Импорт прошёл успешно');
     } catch(err) {
-      alert('Ошибка импорта: неверный формат файла');
+      alert('Не удалось импортировать: неверный формат файла');
     }
   };
   reader.readAsText(file);
@@ -3227,9 +3500,9 @@ function importData(input) {
 }
 
 function resetAll() {
-  if (!confirm('Удалить ВСЕ данные? Это нельзя отменить. Рекомендуем сначала сделать экспорт.')) return;
+  if (!confirm('Удалить все данные? Это нельзя отменить. Советую сначала сделать экспорт.')) return;
   if (!confirm('Точно удалить? Последний шанс.')) return;
-  state = { medications: [], intakes: {}, prnIntakes: {}, diary: {}, settings: {} };
+  state = { medications: [], intakes: {}, prnIntakes: {}, snoozes: {}, settings: {} };
   save();
   applyTheme();
   currentTab = 'today';
@@ -3244,6 +3517,7 @@ let modalTouch = null;
 const modalEl = document.getElementById('modal');
 
 modalEl.addEventListener('touchstart', (e) => {
+  if (e.target.closest('.picker-column')) return;
   if (modalEl.scrollTop > 0) return;
   modalTouch = { startY: e.touches[0].clientY, currentY: e.touches[0].clientY };
 }, { passive: true });
@@ -3418,12 +3692,15 @@ document.addEventListener('touchend', (e) => {
   }
 }, { passive: true });
 
-// ============ URL PARAMS (PWA shortcuts) ============
+// ============ URL PARAMS (PWA shortcuts / snooze action) ============
 (function handleUrlParams() {
   try {
     const params = new URLSearchParams(location.search);
     const tab = params.get('tab');
     const action = params.get('action');
+    const sd = params.get('snooze_date');
+    const sk = params.get('snooze_key');
+    const sm = params.get('snooze_min');
 
     if (tab === 'calendar') {
       currentTab = 'history';
@@ -3439,13 +3716,23 @@ document.addEventListener('touchend', (e) => {
       setTimeout(() => openMedModal(), 200);
     }
 
-    if (tab || action) {
+    if (sd && sk) {
+      const minutes = parseInt(sm, 10) || 15;
+      const key = sd + '|' + sk;
+      if (!state.snoozes) state.snoozes = {};
+      state.snoozes[key] = { until: Date.now() + minutes * 60000, notified: false };
+      save();
+      setTimeout(() => showToast('Отложено на ' + (minutes >= 60 ? '1 ч' : minutes + ' мин')), 300);
+    }
+
+    if (tab || action || sd) {
       history.replaceState({}, '', location.pathname);
     }
   } catch(e) { console.error(e); }
 })();
 
 // ============ INIT ============
+runMigrations();
 applyTheme();
 
 if (state.settings.selectedDate) {
@@ -3474,6 +3761,7 @@ document.addEventListener('visibilitychange', () => {
     if (currentTab === 'today') render();
     updateBadge();
     checkUpcomingDoses();
+    checkSnoozes();
   }
 });
 
@@ -3483,7 +3771,44 @@ if (window.matchMedia) {
   });
 }
 
+let _lastTodayStr = todayStr();
+let _lastMinuteKey = '';
+function tick() {
+  checkUpcomingDoses();
+  checkSnoozes();
+  const now = new Date();
+  const tStr = fmt(now);
+  const minKey = tStr + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  if (minKey !== _lastMinuteKey) {
+    _lastMinuteKey = minKey;
+    const dateChanged = tStr !== _lastTodayStr;
+    _lastTodayStr = tStr;
+    if (!document.getElementById('modal').classList.contains('open')) {
+      if (currentTab === 'today' || (currentTab === 'history' && historyView === 'calendar' && fmt(selectedDate) === tStr)) {
+        render(false);
+      }
+      updateBadge();
+    }
+    if (dateChanged && currentTab === 'history' && historyView === 'calendar') {
+      render(false);
+    }
+  }
+}
+setInterval(tick, 30000);
+
 if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (msg && msg.type === 'snooze-dose' && msg.dateStr && msg.doseKey) {
+      const key = getSnoozeKey(msg.dateStr, msg.doseKey);
+      if (!state.snoozes) state.snoozes = {};
+      state.snoozes[key] = { until: Date.now() + (msg.minutes || 15) * 60000, notified: false };
+      save();
+      render(false);
+      showToast('Отложено на ' + (msg.minutes || 15) + ' мин');
+    }
+  });
+
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('service-worker.js').catch(() => {});
   });
