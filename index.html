@@ -97,6 +97,8 @@ html, body {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+body.settings-open { padding-bottom: 20px; }
+body.settings-open #tabbar { display: none; }
 #app {
   max-width: 600px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 8px) 16px 20px;
@@ -108,12 +110,11 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 .settings-row, .form-input, .chip, .day-num, #tabbar, #modal,
 .segment, .welcome-card, .welcome-input, .welcome-btn, .greeting-emoji-wrap,
 .color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
-.segment-btn, .color-grid-btn {
+.segment-btn, .color-grid-btn, .stats-banner, .med-pills-add {
   transition: background-color 0.3s ease, color 0.3s ease,
               border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
 }
 
-/* ============ VIEWS ============ */
 .view.animate-in { animation: fadeIn 0.28s ease-out; }
 
 /* ============ NAV HEADER ============ */
@@ -125,7 +126,7 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
   background: none; border: none; color: var(--blue);
   font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px;
 }
-.nav-btn-icon { font-size: 30px; font-weight: 300; line-height: 1; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.nav-btn-icon { font-size: 22px; font-weight: 400; line-height: 1; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .nav-btn-icon:active { background: var(--fill); transform: scale(0.9); }
 
 /* ============ GREETING ============ */
@@ -148,6 +149,18 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 .progress-ring circle.progress { transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1); }
 .progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
 .progress-label span { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
+
+/* Stats banner on Today */
+.stats-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 12px 16px; margin-bottom: 12px;
+  background: var(--card); border: none; border-radius: 12px;
+  box-shadow: var(--shadow); font-family: inherit;
+  font-size: 14px; font-weight: 500; color: var(--text);
+  cursor: pointer; text-align: left;
+}
+.stats-banner:active { transform: scale(0.98); background: var(--fill); }
+.stats-banner-arrow { color: var(--text-3); font-size: 18px; flex-shrink: 0; }
 
 /* ============ MONTH ============ */
 .month-switcher { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; }
@@ -244,6 +257,7 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
   cursor: pointer;
   transition: background-color 0.2s, transform 0.15s;
 }
+.med-card.archived { opacity: 0.7; }
 .view.animate-in .med-card { animation: slideUp 0.32s ease-out backwards; }
 .med-card:nth-child(1) { animation-delay: 0ms; }
 .med-card:nth-child(2) { animation-delay: 50ms; }
@@ -257,12 +271,37 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 .med-name { font-size: 16px; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .med-dosage { font-size: 13px; color: var(--text-3); margin-bottom: 2px; }
 .med-schedule { font-size: 12px; color: var(--text-3); }
-.med-pills { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.med-pills-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
+.med-pills { font-size: 12px; color: var(--text-3); }
 .med-pills.low { color: var(--red); font-weight: 600; }
+.med-pills-add {
+  width: 28px; height: 28px; border-radius: 50%; border: none;
+  background: var(--fill); color: var(--blue);
+  font-size: 20px; font-weight: 500; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  font-family: inherit;
+}
+.med-pills-add:active { transform: scale(0.9); background: var(--fill-2); }
 .med-course { font-size: 12px; color: var(--text-3); margin-top: 3px; }
 .med-course.cycle { color: var(--orange); }
 .med-course.ended { color: var(--text-3); opacity: 0.7; font-style: italic; }
+.med-expiry { font-size: 12px; margin-top: 3px; }
+.med-expiry.expired { color: var(--red); font-weight: 600; }
+.med-expiry.soon { color: var(--orange); font-weight: 500; }
 .med-chevron { padding-right: 14px; color: var(--text-3); font-size: 20px; font-weight: 300; }
+
+/* Archive section */
+.archive-header {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; background: none; border: none; font-family: inherit;
+  color: var(--text-3); font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 8px 4px 10px; margin-top: 20px; cursor: pointer;
+}
+.archive-header:active { opacity: 0.6; }
+.archive-chevron { font-size: 14px; font-weight: 400; }
+.archive-list { display: flex; flex-direction: column; gap: 10px; }
 
 /* ============ EMPTY ============ */
 .empty-state {
@@ -356,14 +395,14 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 .tab {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; background: none; border: none; color: var(--text-3);
-  font-size: 9.5px; font-weight: 500; padding: 4px 2px; position: relative;
+  font-size: 10px; font-weight: 500; padding: 4px 2px; position: relative;
   font-family: inherit; cursor: pointer;
   transition: color 0.2s ease, transform 0.15s ease;
 }
 .tab:active { transform: scale(0.92); }
 .tab.active { color: var(--blue); }
 .tab.active .tab-icon { animation: popIn 0.35s ease-out; }
-.tab-icon { width: 24px; height: 24px; }
+.tab-icon { width: 26px; height: 26px; }
 .tab-badge {
   position: absolute; top: 2px; left: 50%; margin-left: 5px;
   background: var(--red); color: white; font-size: 9px; font-weight: 600;
@@ -417,10 +456,7 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 }
 .color-btn.selected { border-color: var(--text); transform: scale(1.08); }
 .color-btn:active { transform: scale(0.9); }
-.color-btn-more {
-  background: none;
-  color: var(--text);
-}
+.color-btn-more { background: none; color: var(--text); }
 .color-btn-more svg { display: block; }
 
 .color-grid {
@@ -454,9 +490,10 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
   padding: 8px 12px; border-radius: 10px; border: none;
   background: var(--fill); color: var(--text); font-family: inherit;
   font-size: 13px; font-weight: 500; cursor: pointer;
-  transition: background-color 0.15s, transform 0.15s;
+  transition: background-color 0.15s, transform 0.15s, color 0.2s;
 }
-.preset-btn:active { transform: scale(0.94); background: var(--fill-2); }
+.preset-btn.active { background: var(--blue); color: white; }
+.preset-btn:active { transform: scale(0.94); }
 
 .time-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .time-row { display: flex; gap: 8px; }
@@ -494,8 +531,44 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
   margin-top: 4px;
 }
 
+.archive-notice {
+  padding: 12px 14px; margin-bottom: 16px;
+  background: var(--fill); border-radius: 10px;
+  font-size: 14px; color: var(--text-3); text-align: center;
+}
+.unarchive-btn {
+  width: 100%; padding: 14px; margin-bottom: 8px;
+  background: var(--blue); color: white; border: none; border-radius: 10px;
+  font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.unarchive-btn:active { transform: scale(0.98); opacity: 0.9; }
+
 .delete-btn { width: 100%; padding: 14px; background: none; border: none; color: var(--red); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer; border-radius: 10px; margin-top: 8px; transition: background-color 0.2s; }
 .delete-btn:active { background: var(--fill); }
+
+/* ============ TOAST ============ */
+.toast {
+  position: fixed;
+  bottom: calc(62px + env(safe-area-inset-bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #333; color: white;
+  padding: 10px 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 500;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  z-index: 200; pointer-events: none;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+.toast-btn {
+  background: none; border: none; color: #64B5F6;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; padding: 2px 4px; flex-shrink: 0;
+}
 
 /* ============ WELCOME ============ */
 #welcome {
@@ -545,15 +618,6 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 <div id="app"></div>
 
 <nav id="tabbar">
-  <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">
-    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
-      <rect x="4" y="6" width="20" height="18" rx="3"/>
-      <line x1="4" y1="11" x2="24" y2="11"/>
-      <line x1="9" y1="3" x2="9" y2="7" stroke-linecap="round"/>
-      <line x1="19" y1="3" x2="19" y2="7" stroke-linecap="round"/>
-    </svg>
-    <span>Календарь</span>
-  </button>
   <button class="tab" data-tab="today" onclick="switchTab('today')">
     <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
       <circle cx="14" cy="14" r="10"/>
@@ -561,6 +625,15 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
     </svg>
     <span>Сегодня</span>
     <span class="tab-badge hidden" id="today-badge"></span>
+  </button>
+  <button class="tab" data-tab="history" onclick="switchTab('history')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="4" y="6" width="20" height="18" rx="3"/>
+      <line x1="4" y1="11" x2="24" y2="11"/>
+      <line x1="9" y1="3" x2="9" y2="7" stroke-linecap="round"/>
+      <line x1="19" y1="3" x2="19" y2="7" stroke-linecap="round"/>
+    </svg>
+    <span>История</span>
   </button>
   <button class="tab" data-tab="meds" onclick="switchTab('meds')">
     <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -571,33 +644,22 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
     </svg>
     <span>Лекарства</span>
   </button>
-  <button class="tab" data-tab="stats" onclick="switchTab('stats')">
-    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
-      <rect x="5" y="14" width="4" height="8" rx="1"/>
-      <rect x="12" y="9" width="4" height="13" rx="1"/>
-      <rect x="19" y="12" width="4" height="10" rx="1"/>
-    </svg>
-    <span>Статистика</span>
-  </button>
-  <button class="tab" data-tab="settings" onclick="switchTab('settings')">
-    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
-      <circle cx="14" cy="14" r="3"/>
-      <path d="M14 3v3m0 16v3M4 14h3m14 0h3M6.5 6.5l2 2m11 11l2 2M6.5 21.5l2-2m11-11l2-2" stroke-linecap="round"/>
-    </svg>
-    <span>Настройки</span>
-  </button>
 </nav>
 
 <div id="modal-backdrop" onclick="closeModal()"></div>
 <div id="modal"></div>
+<div id="toast" class="toast"></div>
 
 <script>
 // ============ STATE ============
 const STORAGE_KEY = 'medtracker_v1';
 let state = { medications: [], intakes: {}, settings: {} };
 let currentTab = 'today';
+let historyView = 'calendar';
+let prevTab = 'today';
 let calendarDate = new Date();
 let selectedDate = new Date();
+let archiveOpen = false;
 calendarDate.setDate(1);
 
 const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -613,7 +675,8 @@ const EXTENDED_COLORS = [
   '#7B2CBF','#5A189A','#7209B7','#B5179E','#8338EC','#FF85A1',
   '#F72585','#A0522D','#8B4513','#6B7280','#374151','#4B5563'
 ].filter(c => !COLORS.includes(c));
-const TAB_ORDER = ['calendar','today','meds','stats','settings'];
+const TAB_ORDER = ['today','history','meds'];
+const MEAL_LABELS = { none: '', empty: 'Натощак', before: 'До еды', with: 'С едой', after: 'После еды' };
 
 // ============ STORAGE ============
 try {
@@ -656,6 +719,12 @@ function formatShortDate(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');
   if (isNaN(d.getTime())) return '';
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+function pluralDays(n) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'день';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
+  return 'дней';
 }
 
 // ============ GREETINGS ============
@@ -782,6 +851,34 @@ function isMedActiveOnDate(med, date) {
   return true;
 }
 
+function getArchivedReason(med) {
+  const today = todayStr();
+  if (med.schedule && med.schedule.endDate && today > med.schedule.endDate) {
+    return 'Курс завершён ' + formatShortDate(med.schedule.endDate);
+  }
+  if (med.pillsLeft != null && med.pillsLeft <= 0) {
+    if (med.pillsEmptyAfter) {
+      if (today > med.pillsEmptyAfter) return 'Таблетки кончились ' + formatShortDate(med.pillsEmptyAfter);
+    } else {
+      return 'Таблетки кончились';
+    }
+  }
+  return null;
+}
+
+function isMedArchived(med) {
+  return !!getArchivedReason(med);
+}
+
+function getExpiryStatus(med) {
+  if (!med.expiry) return null;
+  const today = todayStr();
+  if (med.expiry < today) return { type: 'expired', text: 'Просрочено' };
+  const days = Math.ceil((new Date(med.expiry + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+  if (days <= 30) return { type: 'soon', text: 'Годен до ' + formatShortDate(med.expiry) + ' (' + days + ' ' + pluralDays(days) + ')' };
+  return null;
+}
+
 // ============ DATA ============
 function getDosesForDate(date) {
   const dateStr = fmt(date);
@@ -812,11 +909,16 @@ function adjustPills(medId, delta, dateStr) {
 
 function toggleIntake(dateStr, key) {
   const medId = key.split('|')[0];
-  if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
-  if (state.intakes[dateStr][key]) {
+  const med = state.medications.find(m => m.id === medId);
+  const wasTaken = !!(state.intakes[dateStr] && state.intakes[dateStr][key]);
+  const prevPills = med ? med.pillsLeft : null;
+  const prevEmptyAfter = med ? med.pillsEmptyAfter : undefined;
+
+  if (wasTaken) {
     delete state.intakes[dateStr][key];
     adjustPills(medId, +1, dateStr);
   } else {
+    if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
     state.intakes[dateStr][key] = true;
     adjustPills(medId, -1, dateStr);
   }
@@ -829,6 +931,22 @@ function toggleIntake(dateStr, key) {
       setTimeout(() => target.classList.remove('just-toggled'), 450);
     });
   }
+
+  showToast(wasTaken ? 'Снято' : 'Отмечено', () => {
+    if (wasTaken) {
+      if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
+      state.intakes[dateStr][key] = true;
+    } else {
+      if (state.intakes[dateStr]) delete state.intakes[dateStr][key];
+    }
+    if (med) {
+      med.pillsLeft = prevPills;
+      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
+      else med.pillsEmptyAfter = prevEmptyAfter;
+    }
+    save();
+    render();
+  });
 }
 
 function takeAllPending(dateStr) {
@@ -837,12 +955,35 @@ function takeAllPending(dateStr) {
   const pending = doses.filter(d => !d.taken);
   if (pending.length === 0) return;
   if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
+  const snapshot = pending.map(d => {
+    const med = state.medications.find(m => m.id === d.med.id);
+    return {
+      key: d.key,
+      medId: d.med.id,
+      prevPills: med ? med.pillsLeft : null,
+      prevEmptyAfter: med ? med.pillsEmptyAfter : undefined
+    };
+  });
   for (const dose of pending) {
     state.intakes[dateStr][dose.key] = true;
     adjustPills(dose.med.id, -1, dateStr);
   }
   save();
   render();
+
+  showToast('Отмечено ' + pending.length, () => {
+    for (const snap of snapshot) {
+      if (state.intakes[dateStr]) delete state.intakes[dateStr][snap.key];
+      const med = state.medications.find(m => m.id === snap.medId);
+      if (med) {
+        med.pillsLeft = snap.prevPills;
+        if (snap.prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
+        else med.pillsEmptyAfter = snap.prevEmptyAfter;
+      }
+    }
+    save();
+    render();
+  });
 }
 
 function getDayStatus(date) {
@@ -873,6 +1014,35 @@ function getPillsDisplay(med) {
   if (avgPerDay > 0) daysLeft = Math.floor(left / avgPerDay);
   const low = left <= 0 || (daysLeft !== null && daysLeft <= 3);
   return { left, daysLeft, low };
+}
+
+// ============ TOAST ============
+let toastTimer = null;
+let undoCallback = null;
+
+function showToast(text, onUndo) {
+  clearTimeout(toastTimer);
+  undoCallback = onUndo || null;
+  const el = document.getElementById('toast');
+  el.innerHTML = '<span>' + escapeHtml(text) + '</span>' +
+    (onUndo ? '<button class="toast-btn" onclick="doUndo()">Отменить</button>' : '');
+  el.classList.add('show');
+  toastTimer = setTimeout(hideToast, 4000);
+}
+
+function doUndo() {
+  if (undoCallback) {
+    const cb = undoCallback;
+    undoCallback = null;
+    hideToast();
+    cb();
+  }
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoCallback = null;
+  document.getElementById('toast').classList.remove('show');
 }
 
 // ============ WELCOME ============
@@ -908,10 +1078,9 @@ function saveWelcomeName() {
 // ============ RENDER ============
 function render(animate, slideDir) {
   const app = document.getElementById('app');
-  if (currentTab === 'calendar') app.innerHTML = renderCalendar();
+  if (currentTab === 'history') app.innerHTML = renderHistory();
   else if (currentTab === 'today') app.innerHTML = renderToday();
   else if (currentTab === 'meds') app.innerHTML = renderMeds();
-  else if (currentTab === 'stats') app.innerHTML = renderStats();
   else if (currentTab === 'settings') app.innerHTML = renderSettings();
 
   const view = app.querySelector('.view');
@@ -939,6 +1108,7 @@ function render(animate, slideDir) {
   document.querySelectorAll('#tabbar .tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === currentTab);
   });
+  document.body.classList.toggle('settings-open', currentTab === 'settings');
   updateBadge();
 }
 
@@ -957,7 +1127,91 @@ function updateBadge() {
   } else badge.classList.add('hidden');
 }
 
-function renderCalendar() {
+function gearIcon() {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="3"/>' +
+    '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' +
+  '</svg>';
+}
+
+// ============ TODAY ============
+function renderStatsBanner() {
+  const s = computeStats();
+  const parts = [];
+  if (s.streak > 0) parts.push('🔥 ' + s.streak + ' ' + pluralDays(s.streak));
+  parts.push(s.weekPct + '% за неделю');
+  return '<button class="stats-banner" onclick="openStatsFromToday()">' +
+    '<span>' + parts.join(' · ') + '</span>' +
+    '<span class="stats-banner-arrow">→</span>' +
+  '</button>';
+}
+
+function renderToday() {
+  const doses = getDosesForDate(new Date());
+  const taken = doses.filter(d => d.taken).length;
+  const total = doses.length;
+  const g = getGreeting();
+  const name = state.settings.userName ? ', ' + state.settings.userName : '';
+  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const circumference = 2 * Math.PI * 42;
+  const offset = circumference * (1 - (total ? taken/total : 0));
+
+  let hero = '';
+  if (total > 0) {
+    hero = '<div class="progress-ring">' +
+      '<svg viewBox="0 0 100 100">' +
+        '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
+        '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
+          'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+          'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
+      '</svg>' +
+      '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
+    '</div>';
+  }
+
+  const banner = state.medications.length > 0 ? renderStatsBanner() : '';
+
+  return '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"></div>' +
+      '<div class="nav-title">Сегодня</div>' +
+      '<div class="nav-right"><button class="nav-btn-icon" onclick="openSettings()" aria-label="Настройки">' + gearIcon() + '</button></div>' +
+    '</div>' +
+    '<div class="greeting-hero">' +
+      '<div class="greeting-line">' +
+        '<span class="greeting-emoji-wrap">' + g.emoji + '</span>' +
+        '<span class="greeting-text">' + g.text + name + '!</span>' +
+      '</div>' +
+      '<div class="greeting-sub">' + dateStr + '</div>' +
+    '</div>' +
+    '<div class="today-hero">' + hero + '</div>' +
+    banner +
+    renderDayDoses(new Date()) +
+  '</div>';
+}
+
+// ============ HISTORY ============
+function renderHistory() {
+  const seg =
+    '<div class="segment-row" style="margin: 8px 4px 16px">' +
+      '<button class="segment-btn ' + (historyView==='calendar'?'active':'') + '" onclick="switchHistoryView(\'calendar\')">Календарь</button>' +
+      '<button class="segment-btn ' + (historyView==='stats'?'active':'') + '" onclick="switchHistoryView(\'stats\')">Статистика</button>' +
+    '</div>';
+
+  const content = historyView === 'calendar' ? renderCalendarContent() : renderStatsContent();
+
+  return '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"><button class="nav-btn-text" onclick="goToday()">Сегодня</button></div>' +
+      '<div class="nav-title">История</div>' +
+      '<div class="nav-right"><button class="nav-btn-icon" onclick="openSettings()" aria-label="Настройки">' + gearIcon() + '</button></div>' +
+    '</div>' +
+    seg +
+    content +
+  '</div>';
+}
+
+function renderCalendarContent() {
   const year = calendarDate.getFullYear();
   const month = calendarDate.getMonth();
   const firstDay = new Date(year, month, 1);
@@ -996,13 +1250,7 @@ function renderCalendar() {
 
   const monthLabel = MONTHS[month] + ' ' + year;
 
-  return '<div class="view">' +
-    '<div class="nav-header">' +
-      '<div class="nav-left"></div>' +
-      '<div class="nav-title">Календарь</div>' +
-      '<div class="nav-right"><button class="nav-btn-text" onclick="goToday()">Сегодня</button></div>' +
-    '</div>' +
-    '<div class="month-switcher">' +
+  return '<div class="month-switcher">' +
       '<button class="month-btn" onclick="changeMonth(-1)">‹</button>' +
       '<div class="month-title">' + monthLabel + '</div>' +
       '<button class="month-btn" onclick="changeMonth(1)">›</button>' +
@@ -1012,8 +1260,7 @@ function renderCalendar() {
     (hasMeds ? '<div class="day-detail">' +
       '<div class="section-header">' + formatDateHuman(selectedDate) + '</div>' +
       renderDayDoses(selectedDate) +
-    '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавьте первое лекарство в разделе «Лекарства»</div></div>') +
-  '</div>';
+    '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавьте первое лекарство в разделе «Лекарства»</div></div>');
 }
 
 function renderDayDoses(date) {
@@ -1032,125 +1279,19 @@ function renderDayDoses(date) {
   for (const dose of doses) {
     const safeName = escapeHtml(dose.med.name);
     const safeDosage = escapeHtml(dose.med.dosage || '');
+    const mealLabel = MEAL_LABELS[dose.med.meal || 'none'] || '';
     const jsKey = dose.key.replace(/'/g, "\\'");
     const attrKey = escapeHtml(dateStr + '|' + dose.key);
+    const extra = [safeDosage, mealLabel].filter(Boolean).join(' · ');
     html += '<div class="dose-item ' + (dose.taken?'done':'') + '" data-dose-key="' + attrKey + '" onclick="toggleIntake(\'' + dateStr + '\',\'' + jsKey + '\')">' +
       '<div class="dose-color" style="background:' + dose.med.color + '"></div>' +
       '<div class="dose-info"><div class="dose-name">' + safeName + '</div>' +
-      '<div class="dose-time">' + dose.time + (safeDosage ? ' · ' + safeDosage : '') + '</div></div>' +
+      '<div class="dose-time">' + dose.time + (extra ? ' · ' + extra : '') + '</div></div>' +
       '<div class="dose-check">' + (dose.taken ? '✓' : '') + '</div>' +
     '</div>';
   }
   html += '</div>';
   return html;
-}
-
-function renderToday() {
-  const doses = getDosesForDate(new Date());
-  const taken = doses.filter(d => d.taken).length;
-  const total = doses.length;
-  const g = getGreeting();
-  const name = state.settings.userName ? ', ' + state.settings.userName : '';
-  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-  const circumference = 2 * Math.PI * 42;
-  const offset = circumference * (1 - (total ? taken/total : 0));
-
-  let hero = '';
-  if (total > 0) {
-    hero = '<div class="progress-ring">' +
-      '<svg viewBox="0 0 100 100">' +
-        '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
-        '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
-          'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
-          'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
-      '</svg>' +
-      '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
-    '</div>';
-  }
-
-  return '<div class="view">' +
-    '<div class="greeting-hero">' +
-      '<div class="greeting-line">' +
-        '<span class="greeting-emoji-wrap">' + g.emoji + '</span>' +
-        '<span class="greeting-text">' + g.text + name + '!</span>' +
-      '</div>' +
-      '<div class="greeting-sub">' + dateStr + '</div>' +
-    '</div>' +
-    '<div class="today-hero">' + hero + '</div>' +
-    renderDayDoses(new Date()) +
-  '</div>';
-}
-
-function renderMeds() {
-  let listHtml;
-  if (state.medications.length === 0) {
-    listHtml = '<div class="empty-state">' +
-      '<div class="empty-icon">💊</div>' +
-      '<div class="empty-title">Пока нет лекарств</div>' +
-      '<div class="empty-sub">Нажмите «+» в правом верхнем углу, чтобы добавить</div>' +
-    '</div>';
-  } else {
-    listHtml = '<div class="med-list">';
-    for (const med of state.medications) {
-      const daysStr = med.schedule.days.length === 7 ? 'Каждый день' :
-        (med.schedule.days.length === 0 ? 'Нет дней' :
-          med.schedule.days.map(d => WEEKDAYS[d]).join(', '));
-      const timesStr = med.schedule.times.join(', ');
-      const pills = getPillsDisplay(med);
-
-      let courseHtml = '';
-      const s = med.schedule;
-      const today = todayStr();
-      const ended = s.endDate && today > s.endDate;
-      if (ended) {
-        courseHtml = '<div class="med-course ended">Курс завершён ' + formatShortDate(s.endDate) + '</div>';
-      } else {
-        const parts = [];
-        if (s.startDate && s.endDate) parts.push('Курс: ' + formatShortDate(s.startDate) + ' – ' + formatShortDate(s.endDate));
-        else if (s.startDate) parts.push('Курс с ' + formatShortDate(s.startDate));
-        else if (s.endDate) parts.push('До ' + formatShortDate(s.endDate));
-        if (s.cycle && s.cycle.onDays > 0) {
-          parts.push('Цикл: ' + s.cycle.onDays + ' через ' + (s.cycle.offDays || 0));
-        }
-        if (parts.length > 0) {
-          courseHtml = '<div class="med-course' + (s.cycle ? ' cycle' : '') + '">' + parts.join(' · ') + '</div>';
-        }
-      }
-
-      let pillsHtml = '';
-      if (pills) {
-        if (pills.left <= 0) {
-          pillsHtml = '<div class="med-pills low">Нет таблеток</div>';
-        } else if (pills.low) {
-          pillsHtml = '<div class="med-pills low">Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '') + '</div>';
-        } else {
-          pillsHtml = '<div class="med-pills">Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '') + '</div>';
-        }
-      }
-
-      listHtml += '<div class="med-card" onclick="openMedModal(\'' + med.id + '\')">' +
-        '<div class="med-color-bar" style="background:' + med.color + '"></div>' +
-        '<div class="med-content">' +
-          '<div class="med-name">' + escapeHtml(med.name) + '</div>' +
-          (med.dosage ? '<div class="med-dosage">' + escapeHtml(med.dosage) + '</div>' : '') +
-          '<div class="med-schedule">' + daysStr + ' · ' + timesStr + '</div>' +
-          courseHtml +
-          pillsHtml +
-        '</div>' +
-        '<div class="med-chevron">›</div>' +
-      '</div>';
-    }
-    listHtml += '</div>';
-  }
-
-  return '<div class="view">' +
-    '<div class="nav-header">' +
-      '<div class="nav-left"></div>' +
-      '<div class="nav-title">Лекарства</div>' +
-      '<div class="nav-right"><button class="nav-btn-icon" onclick="openMedModal()">+</button></div>' +
-    '</div>' +
-    listHtml +
-  '</div>';
 }
 
 // ============ STATS ============
@@ -1266,19 +1407,16 @@ function renderWeekChart() {
   return '<div class="week-chart">' + cols + '</div>';
 }
 
-function renderStats() {
-  let html = '<div class="view">' +
-    '<div class="nav-header"><div class="nav-left"></div><div class="nav-title">Статистика</div><div class="nav-right"></div></div>';
-
+function renderStatsContent() {
   if (state.medications.length === 0) {
-    html += '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавьте лекарства и отмечайте приёмы</div></div></div>';
-    return html;
+    return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавьте лекарства и отмечайте приёмы</div></div>';
   }
 
   const s = computeStats();
+  let html = '';
 
   html += '<div class="stats-row">' +
-    '<div class="stat-card"><div class="stat-value">' + s.streak + '</div><div class="stat-label">дней подряд</div></div>' +
+    '<div class="stat-card"><div class="stat-value">' + s.streak + '</div><div class="stat-label">' + pluralDays(s.streak) + ' подряд</div></div>' +
     '<div class="stat-card"><div class="stat-value green">' + s.bestStreak + '</div><div class="stat-label">лучшая серия</div></div>' +
   '</div>';
 
@@ -1305,8 +1443,112 @@ function renderStats() {
     html += '</div>';
   }
 
+  return html;
+}
+
+// ============ MEDS ============
+function renderMedCard(med, isArchived) {
+  const daysStr = med.schedule.days.length === 7 ? 'Каждый день' :
+    (med.schedule.days.length === 0 ? 'Нет дней' :
+      med.schedule.days.map(d => WEEKDAYS[d]).join(', '));
+  const timesStr = med.schedule.times.join(', ');
+  const pills = getPillsDisplay(med);
+
+  const mealLabel = MEAL_LABELS[med.meal || 'none'] || '';
+  const dosageParts = [];
+  if (med.dosage) dosageParts.push(escapeHtml(med.dosage));
+  if (mealLabel) dosageParts.push(mealLabel);
+  const dosageLine = dosageParts.join(' · ');
+
+  let courseHtml = '';
+  if (!isArchived) {
+    const s = med.schedule;
+    const parts = [];
+    if (s.startDate && s.endDate) parts.push('Курс: ' + formatShortDate(s.startDate) + ' – ' + formatShortDate(s.endDate));
+    else if (s.startDate) parts.push('Курс с ' + formatShortDate(s.startDate));
+    else if (s.endDate) parts.push('До ' + formatShortDate(s.endDate));
+    if (s.cycle && s.cycle.onDays > 0) {
+      parts.push('Цикл: ' + s.cycle.onDays + ' через ' + (s.cycle.offDays || 0));
+    }
+    if (parts.length > 0) {
+      courseHtml = '<div class="med-course' + (s.cycle ? ' cycle' : '') + '">' + parts.join(' · ') + '</div>';
+    }
+  }
+
+  let pillsHtml = '';
+  if (pills) {
+    const text = pills.left <= 0
+      ? 'Нет таблеток'
+      : 'Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '');
+    pillsHtml = '<div class="med-pills-row">' +
+      '<div class="med-pills' + (pills.low ? ' low' : '') + '">' + text + '</div>' +
+      (!isArchived ? '<button class="med-pills-add" onclick="event.stopPropagation(); openPillsRefillModal(\'' + med.id + '\')" aria-label="Пополнить">+</button>' : '') +
+    '</div>';
+  }
+
+  const exp = getExpiryStatus(med);
+  const expHtml = exp ? '<div class="med-expiry ' + exp.type + '">' + exp.text + '</div>' : '';
+
+  return '<div class="med-card' + (isArchived ? ' archived' : '') + '" onclick="openMedModal(\'' + med.id + '\')">' +
+    '<div class="med-color-bar" style="background:' + med.color + '"></div>' +
+    '<div class="med-content">' +
+      '<div class="med-name">' + escapeHtml(med.name) + '</div>' +
+      (dosageLine ? '<div class="med-dosage">' + dosageLine + '</div>' : '') +
+      '<div class="med-schedule">' + daysStr + ' · ' + timesStr + '</div>' +
+      courseHtml +
+      pillsHtml +
+      expHtml +
+    '</div>' +
+    '<div class="med-chevron">›</div>' +
+  '</div>';
+}
+
+function renderMeds() {
+  const active = state.medications.filter(m => !isMedArchived(m));
+  const archived = state.medications.filter(m => isMedArchived(m));
+
+  let html = '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"></div>' +
+      '<div class="nav-title">Лекарства</div>' +
+      '<div class="nav-right"><button class="nav-btn-icon" onclick="openMedModal()">+</button></div>' +
+    '</div>';
+
+  if (state.medications.length === 0) {
+    html += '<div class="empty-state">' +
+      '<div class="empty-icon">💊</div>' +
+      '<div class="empty-title">Пока нет лекарств</div>' +
+      '<div class="empty-sub">Нажмите «+» в правом верхнем углу, чтобы добавить</div>' +
+    '</div>';
+  } else {
+    if (active.length > 0) {
+      html += '<div class="med-list">';
+      for (const med of active) html += renderMedCard(med, false);
+      html += '</div>';
+    } else if (archived.length > 0) {
+      html += '<div class="empty-state" style="padding: 30px 20px"><div class="empty-sub">Все лекарства в архиве</div></div>';
+    }
+
+    if (archived.length > 0) {
+      html += '<button class="archive-header" onclick="toggleArchive()">' +
+        '<span>Архив (' + archived.length + ')</span>' +
+        '<span class="archive-chevron">' + (archiveOpen ? '▾' : '▸') + '</span>' +
+      '</button>';
+      if (archiveOpen) {
+        html += '<div class="archive-list">';
+        for (const med of archived) html += renderMedCard(med, true);
+        html += '</div>';
+      }
+    }
+  }
+
   html += '</div>';
   return html;
+}
+
+function toggleArchive() {
+  archiveOpen = !archiveOpen;
+  render();
 }
 
 // ============ SETTINGS ============
@@ -1330,7 +1572,7 @@ function renderSettings() {
 
   return '<div class="view">' +
     '<div class="nav-header">' +
-      '<div class="nav-left"></div>' +
+      '<div class="nav-left"><button class="nav-btn-text" onclick="closeSettings()">‹ Назад</button></div>' +
       '<div class="nav-title">Настройки</div>' +
       '<div class="nav-right"></div>' +
     '</div>' +
@@ -1389,6 +1631,37 @@ function switchTab(tab) {
   if (fromIdx >= 0 && toIdx >= 0) dir = toIdx > fromIdx ? 'left' : 'right';
   currentTab = tab;
   render(false, dir);
+  window.scrollTo(0, 0);
+}
+
+function switchHistoryView(view) {
+  if (historyView === view) return;
+  const order = ['calendar', 'stats'];
+  const fromIdx = order.indexOf(historyView);
+  const toIdx = order.indexOf(view);
+  const dir = toIdx > fromIdx ? 'left' : 'right';
+  historyView = view;
+  render(false, dir);
+  window.scrollTo(0, 0);
+}
+
+function openStatsFromToday() {
+  currentTab = 'history';
+  historyView = 'stats';
+  render(false, 'left');
+  window.scrollTo(0, 0);
+}
+
+function openSettings() {
+  prevTab = currentTab;
+  currentTab = 'settings';
+  render(false, 'left');
+  window.scrollTo(0, 0);
+}
+
+function closeSettings() {
+  currentTab = prevTab || 'today';
+  render(false, 'right');
   window.scrollTo(0, 0);
 }
 
@@ -1467,6 +1740,45 @@ function saveNameModal() {
   render();
 }
 
+function openPillsRefillModal(medId) {
+  const med = state.medications.find(m => m.id === medId);
+  if (!med) return;
+  editingMed = null;
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Пополнить запас</div>' +
+      '<button class="modal-save" onclick="confirmPillsRefill(\'' + medId + '\')">Добавить</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="form-section">' +
+        '<label class="form-label">' + escapeHtml(med.name) + '</label>' +
+        '<input class="form-input" id="f-refill" type="number" min="1" inputmode="numeric" value="10" placeholder="Сколько добавить">' +
+        '<div class="form-hint">Сейчас в запасе: ' + (med.pillsLeft || 0) + ' табл.</div>' +
+      '</div>' +
+    '</div>';
+  openModal();
+  setTimeout(() => {
+    const el = document.getElementById('f-refill');
+    if (el) { el.focus(); el.select(); }
+  }, 350);
+}
+
+function confirmPillsRefill(medId) {
+  const med = state.medications.find(m => m.id === medId);
+  if (!med) return;
+  const input = document.getElementById('f-refill');
+  const n = parseInt(input.value, 10);
+  if (isNaN(n) || n <= 0) { alert('Введите число больше 0'); return; }
+  med.pillsLeft = (med.pillsLeft || 0) + n;
+  delete med.pillsEmptyAfter;
+  save();
+  closeModal();
+  render();
+  showToast('Добавлено ' + n + ' табл.');
+}
+
 function openMedModal(medId) {
   if (medId) {
     const m = state.medications.find(x => x.id === medId);
@@ -1477,9 +1789,12 @@ function openMedModal(medId) {
     if (editingMed.schedule.endDate === undefined) editingMed.schedule.endDate = null;
     if (editingMed.schedule.cycle === undefined) editingMed.schedule.cycle = null;
     if (editingMed.pillsLeft === undefined) editingMed.pillsLeft = null;
+    if (editingMed.meal === undefined) editingMed.meal = 'none';
+    if (editingMed.expiry === undefined) editingMed.expiry = null;
   } else {
     editingMed = {
       id: uid(), name: '', dosage: '', color: COLORS[0], note: '', pillsLeft: null,
+      meal: 'none', expiry: null,
       schedule: {
         days: [0,1,2,3,4,5,6], times: ['08:00'],
         startDate: null, endDate: null, cycle: null
@@ -1528,6 +1843,11 @@ function renderMedModal() {
     '</label>';
     colorGrid = '<div class="color-grid">' + gridBtns + customPicker + '</div>';
   }
+
+  const mealChips = ['none','empty','before','with','after'].map(m => {
+    const label = m === 'none' ? 'Неважно' : MEAL_LABELS[m];
+    return '<button class="preset-btn ' + ((med.meal || 'none')===m?'active':'') + '" onclick="setMeal(\'' + m + '\')">' + label + '</button>';
+  }).join('');
 
   const isCourse = !!(s.startDate || s.endDate);
   const isCycle = !!s.cycle;
@@ -1579,6 +1899,8 @@ function renderMedModal() {
   }
   periodHtml += '</div>';
 
+  const archivedReason = isEdit ? getArchivedReason(editingMed) : null;
+
   document.getElementById('modal').innerHTML =
     '<div class="modal-handle"></div>' +
     '<div class="modal-header">' +
@@ -1587,6 +1909,7 @@ function renderMedModal() {
       '<button class="modal-save" onclick="saveMedFromForm()">Сохранить</button>' +
     '</div>' +
     '<div class="modal-body">' +
+      (archivedReason ? '<div class="archive-notice">В архиве: ' + archivedReason + '</div>' : '') +
       '<div class="form-section">' +
         '<label class="form-label">Название *</label>' +
         '<input class="form-input" id="f-name" type="text" placeholder="Например, Витамин D" value="' + escapeHtml(med.name) + '" autocomplete="off">' +
@@ -1594,6 +1917,10 @@ function renderMedModal() {
       '<div class="form-section">' +
         '<label class="form-label">Дозировка</label>' +
         '<input class="form-input" id="f-dosage" type="text" placeholder="1 таблетка" value="' + escapeHtml(med.dosage) + '" autocomplete="off">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Приём пищи</label>' +
+        '<div class="preset-btns">' + mealChips + '</div>' +
       '</div>' +
       '<div class="form-section">' +
         '<label class="form-label">Цвет</label>' +
@@ -1621,14 +1948,31 @@ function renderMedModal() {
       '<div class="form-section">' +
         '<label class="form-label">Осталось таблеток</label>' +
         '<input class="form-input" id="f-pills" type="number" min="0" inputmode="numeric" placeholder="Не отслеживается" value="' + (med.pillsLeft != null ? med.pillsLeft : '') + '">' +
-        '<div class="form-hint">Оставьте пустым, чтобы не отслеживать. Каждый отмеченный приём уменьшает количество. При нуле лекарство пропадёт из календаря.</div>' +
+        '<div class="form-hint">Оставьте пустым, чтобы не отслеживать. При нуле лекарство уйдёт в архив.</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Годен до (необязательно)</label>' +
+        '<input class="form-input" type="date" id="f-expiry" value="' + (med.expiry || '') + '" onchange="captureFormValues()">' +
       '</div>' +
       '<div class="form-section">' +
         '<label class="form-label">Заметка</label>' +
         '<textarea class="form-input form-textarea" id="f-note" placeholder="Необязательно">' + escapeHtml(med.note) + '</textarea>' +
       '</div>' +
+      (archivedReason ? '<button class="unarchive-btn" onclick="unarchiveMed(\'' + med.id + '\')">Вернуть в активные</button>' : '') +
       (isEdit ? '<button class="delete-btn" onclick="deleteMed(\'' + med.id + '\')">Удалить лекарство</button>' : '') +
     '</div>';
+}
+
+function unarchiveMed(id) {
+  const med = state.medications.find(m => m.id === id);
+  if (!med) return;
+  if (med.schedule && med.schedule.endDate) delete med.schedule.endDate;
+  if (med.pillsLeft != null && med.pillsLeft <= 0) med.pillsLeft = null;
+  delete med.pillsEmptyAfter;
+  save();
+  closeModal();
+  render();
+  showToast('Возвращено в активные');
 }
 
 function captureFormValues() {
@@ -1637,6 +1981,7 @@ function captureFormValues() {
   const t = document.getElementById('f-note'); if (t) editingMed.note = t.value;
   const sd = document.getElementById('f-start-date'); if (sd) editingMed.schedule.startDate = sd.value || null;
   const ed = document.getElementById('f-end-date'); if (ed) editingMed.schedule.endDate = ed.value || null;
+  const ex = document.getElementById('f-expiry'); if (ex) editingMed.expiry = ex.value || null;
   const on = document.getElementById('f-cycle-on');
   const off = document.getElementById('f-cycle-off');
   if (on && off && editingMed.schedule.cycle) {
@@ -1648,6 +1993,12 @@ function captureFormValues() {
   if (editingMed.schedule.cycle && editingMed.schedule.startDate) {
     editingMed.schedule.cycle.start = editingMed.schedule.startDate;
   }
+}
+
+function setMeal(m) {
+  captureFormValues();
+  editingMed.meal = m;
+  renderMedModal();
 }
 
 function pickColor(c) {
@@ -1783,9 +2134,7 @@ function saveMedFromForm() {
       const n = parseInt(raw, 10);
       if (!isNaN(n) && n >= 0) {
         editingMed.pillsLeft = n;
-        if (n > 0) {
-          delete editingMed.pillsEmptyAfter;
-        }
+        if (n > 0) delete editingMed.pillsEmptyAfter;
       } else {
         editingMed.pillsLeft = null;
         delete editingMed.pillsEmptyAfter;
@@ -2056,8 +2405,9 @@ document.addEventListener('touchstart', (e) => {
   if (document.getElementById('modal').classList.contains('open')) return;
   if (e.target.closest('input, textarea, select, #tabbar')) return;
   if (e.touches.length !== 1) return;
+  if (currentTab === 'settings') return;
   let mode = 'tab';
-  if (currentTab === 'calendar' && e.target.closest('.calendar-grid, .weekdays, .month-switcher')) {
+  if (currentTab === 'history' && historyView === 'calendar' && e.target.closest('.calendar-grid, .weekdays, .month-switcher')) {
     mode = 'month';
   }
   swipeState = {
@@ -2168,6 +2518,33 @@ document.addEventListener('touchend', (e) => {
     }
   }
 }, { passive: true });
+
+// ============ URL PARAMS (PWA shortcuts) ============
+(function handleUrlParams() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    const action = params.get('action');
+
+    if (tab === 'calendar') {
+      currentTab = 'history';
+      historyView = 'calendar';
+    } else if (tab === 'today') {
+      currentTab = 'today';
+    } else if (tab === 'meds') {
+      currentTab = 'meds';
+    }
+
+    if (action === 'add-med') {
+      currentTab = 'meds';
+      setTimeout(() => openMedModal(), 200);
+    }
+
+    if (tab || action) {
+      history.replaceState({}, '', location.pathname);
+    }
+  } catch(e) { console.error(e); }
+})();
 
 // ============ INIT ============
 applyTheme();
