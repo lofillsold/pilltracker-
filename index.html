@@ -75,6 +75,10 @@
 @keyframes checkDraw {
   to { stroke-dashoffset: 0; }
 }
+@keyframes checkAppear {
+  from { opacity: 0; transform: scale(0.75); }
+  to { opacity: 1; transform: scale(1); }
+}
 @keyframes welcomeIn {
   from { opacity: 0; transform: translateY(30px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -151,20 +155,22 @@ body.settings-open #tabbar { display: none; }
 .today-hero { padding: 16px 0 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .progress-ring { position: relative; width: 140px; height: 140px; }
 .view.animate-in .progress-ring { animation: slideUp 0.45s ease-out; }
-.progress-ring svg { width: 100%; height: 100%; }
+.progress-ring > svg { width: 100%; height: 100%; display: block; }
 .progress-ring circle.progress { transition: stroke-dashoffset 0.55s cubic-bezier(0.4,0,0.2,1); }
 .progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
 .progress-label span { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
 .progress-label-complete { padding: 0; }
 .progress-check {
-  width: 54px; height: 54px;
-  stroke-dasharray: 42;
-  stroke-dashoffset: 42;
-  animation: checkDraw 0.5s ease-out 0.2s forwards;
+  width: 48px; height: 48px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transform: scale(0.75);
+  animation: checkDraw 0.42s ease-out 0.38s forwards, checkAppear 0.3s ease-out 0.38s forwards;
 }
 .today-complete-label {
   font-size: 14px; font-weight: 600; color: var(--green);
-  animation: fadeIn 0.35s ease-out 0.55s both;
+  animation: fadeIn 0.35s ease-out 0.72s both;
 }
 
 .stats-banner {
@@ -895,6 +901,7 @@ let prevTab = 'today';
 let calendarDate = new Date();
 let selectedDate = new Date();
 let archiveOpen = false;
+let _prevRingOffset = null;
 calendarDate.setDate(1);
 
 const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -1401,7 +1408,17 @@ function getActiveSnooze(dateStr, doseKey) {
   return null;
 }
 
+function capturePrevRingState(dateStr) {
+  if (dateStr !== todayStr()) return;
+  const doses = getDosesForDate(new Date());
+  const total = doses.length;
+  const taken = doses.filter(d => d.taken).length;
+  const circumference = 2 * Math.PI * 42;
+  _prevRingOffset = circumference * (1 - (total ? taken / total : 0));
+}
+
 function toggleIntake(dateStr, key) {
+  capturePrevRingState(dateStr);
   const medId = key.split('|')[0];
   const wasTaken = !!(state.intakes[dateStr] && state.intakes[dateStr][key]);
 
@@ -1428,6 +1445,7 @@ function toggleIntake(dateStr, key) {
 }
 
 function takeAllPending(dateStr) {
+  capturePrevRingState(dateStr);
   const date = new Date(dateStr + 'T00:00:00');
   const doses = getDosesForDate(date);
   const pending = doses.filter(d => !d.taken);
@@ -1442,7 +1460,6 @@ function takeAllPending(dateStr) {
   render();
   buzz();
 
-  // Стаггер-анимация заполнения по очереди
   const items = [...document.querySelectorAll('.dose-item.done')];
   items.forEach((el, i) => {
     el.classList.add('stagger-fill');
@@ -1585,6 +1602,23 @@ function render(animate, slideDir) {
   else if (currentTab === 'today') app.innerHTML = renderToday();
   else if (currentTab === 'meds') app.innerHTML = renderMeds();
   else if (currentTab === 'settings') app.innerHTML = renderSettings();
+
+  if (currentTab === 'today' && _prevRingOffset != null) {
+    const ringCircle = app.querySelector('.progress-ring circle.progress');
+    if (ringCircle) {
+      const target = ringCircle.getAttribute('data-target-offset');
+      if (target != null) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            ringCircle.setAttribute('stroke-dashoffset', target);
+          });
+        });
+      }
+    }
+    _prevRingOffset = null;
+  } else if (currentTab !== 'today') {
+    _prevRingOffset = null;
+  }
 
   const view = app.querySelector('.view');
   if (view) {
@@ -1736,7 +1770,8 @@ function renderToday() {
   const greetingText = formatGreeting(g, state.settings.userName);
   const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   const circumference = 2 * Math.PI * 42;
-  const offset = circumference * (1 - (total ? taken/total : 0));
+  const targetOffset = circumference * (1 - (total ? taken/total : 0));
+  const initialOffset = (_prevRingOffset != null) ? _prevRingOffset : targetOffset;
   const isComplete = total > 0 && taken === total;
 
   let heroBody = '';
@@ -1747,12 +1782,13 @@ function renderToday() {
           '<svg viewBox="0 0 100 100">' +
             '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
             '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
-              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + initialOffset + '" ' +
+              'data-target-offset="' + targetOffset + '" ' +
               'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
           '</svg>' +
           '<div class="progress-label progress-label-complete">' +
             '<svg class="progress-check" viewBox="0 0 48 48" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
-              '<polyline points="12 25 21 34 36 16" />' +
+              '<polyline pathLength="1" points="8 25 19 36 40 13" />' +
             '</svg>' +
           '</div>' +
         '</div>' +
@@ -1763,7 +1799,8 @@ function renderToday() {
           '<svg viewBox="0 0 100 100">' +
             '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
             '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
-              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+              'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + initialOffset + '" ' +
+              'data-target-offset="' + targetOffset + '" ' +
               'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
           '</svg>' +
           '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
@@ -2763,7 +2800,6 @@ function pickAccent(color) {
   state.settings.accent = color;
   save();
   applyAccent();
-  // обновляем выделение в модалке
   const cur = color.toUpperCase();
   document.querySelectorAll('#modal .color-btn, #modal .color-grid-btn').forEach(btn => {
     const bg = btn.style.background || '';
@@ -2776,7 +2812,6 @@ function pickAccent(color) {
     }
     btn.classList.toggle('selected', hex === cur);
   });
-  // перерисуем нижнюю кнопку сброса, если её не было/нужна
   const resetBtn = document.querySelector('.accent-reset-btn');
   const isDefault = cur === DEFAULT_ACCENT.toUpperCase();
   if (!isDefault && !resetBtn) {
