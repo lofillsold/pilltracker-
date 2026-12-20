@@ -466,6 +466,2158 @@ body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom
 .time-remove { width: 44px; background: var(--fill); border: none; border-radius: 10px; color: var(--red); font-size: 22px; cursor: pointer; font-family: inherit; transition: background-color 0.2s, transform 0.15s; }
 .time-remove:active { transform: scale(0.9); }
 
+.segment-row {
+  display: flex; background: var(--fill); border-radius: 10px;
+  padding: 3px; margin-bottom: 12px;
+}
+.segment-btn {
+  flex: 1; padding: 8px 12px; border-radius: 8px; border: none;
+  background: none; color: var(--text); font-family: inherit;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.segment-btn.active {
+  background: var(--card); color: var(--text);
+  font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-row-2 .form-input { font-size: 15px; padding: 10px 12px; }
+.form-check-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; cursor: pointer; font-size: 15px; user-select: none;
+}
+.form-check-row input[type="checkbox"] {
+  width: 22px; height: 22px; accent-color: var(--blue); cursor: pointer;
+  flex-shrink: 0;
+}
+.form-sub {
+  padding: 10px 0 0 12px;
+  border-left: 2px solid var(--fill);
+  margin-top: 4px;
+}
+
+.delete-btn { width: 100%; padding: 14px; background: none; border: none; color: var(--red); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer; border-radius: 10px; margin-top: 8px; transition: background-color 0.2s; }
+.delete-btn:active { background: var(--fill); }
+
+/* ============ WELCOME ============ */
+#welcome {
+  position: fixed; inset: 0; z-index: 300;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);
+  transition: opacity 0.4s ease;
+  animation: fadeIn 0.4s ease-out;
+}
+#welcome.hidden { display: none; }
+.welcome-card { width: 100%; max-width: 380px; text-align: center; animation: welcomeIn 0.55s cubic-bezier(0.4,0,0.2,1); }
+.welcome-icon-wrap { display: inline-block; margin-bottom: 20px; animation: floatPill 3s ease-in-out infinite; }
+.welcome-icon { font-size: 88px; display: block; line-height: 1; }
+.welcome-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+.welcome-sub { font-size: 16px; color: var(--text-3); margin-bottom: 32px; line-height: 1.4; }
+.welcome-input {
+  width: 100%; padding: 16px 18px; font-size: 18px; font-family: inherit;
+  background: var(--card); border: none; border-radius: 14px;
+  color: var(--text); outline: none; text-align: center;
+  box-shadow: var(--shadow); margin-bottom: 16px;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.welcome-input:focus { box-shadow: 0 0 0 3px rgba(0,122,255,0.25), var(--shadow); }
+.welcome-btn {
+  width: 100%; padding: 16px; font-size: 17px; font-weight: 600;
+  font-family: inherit; color: white; background: var(--blue);
+  border: none; border-radius: 14px; cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s;
+}
+.welcome-btn:active { transform: scale(0.97); opacity: 0.9; }
+.welcome-btn:disabled { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<div id="welcome" class="hidden">
+  <div class="welcome-card">
+    <div class="welcome-icon-wrap"><div class="welcome-icon">💊</div></div>
+    <div class="welcome-title">Добро пожаловать!</div>
+    <div class="welcome-sub">Давайте познакомимся.<br>Как к вам обращаться?</div>
+    <input class="welcome-input" id="welcome-name" type="text" placeholder="Ваше имя" autocomplete="off">
+    <button class="welcome-btn" onclick="saveWelcomeName()">Начать</button>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<nav id="tabbar">
+  <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="4" y="6" width="20" height="18" rx="3"/>
+      <line x1="4" y1="11" x2="24" y2="11"/>
+      <line x1="9" y1="3" x2="9" y2="7" stroke-linecap="round"/>
+      <line x1="19" y1="3" x2="19" y2="7" stroke-linecap="round"/>
+    </svg>
+    <span>Календарь</span>
+  </button>
+  <button class="tab" data-tab="today" onclick="switchTab('today')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="14" cy="14" r="10"/>
+      <polyline points="9 14 13 18 19 11" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Сегодня</span>
+    <span class="tab-badge hidden" id="today-badge"></span>
+  </button>
+  <button class="tab" data-tab="meds" onclick="switchTab('meds')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <g transform="rotate(-45 14 14)">
+        <rect x="7" y="10" width="14" height="8" rx="4"/>
+        <line x1="14" y1="10" x2="14" y2="18"/>
+      </g>
+    </svg>
+    <span>Лекарства</span>
+  </button>
+  <button class="tab" data-tab="stats" onclick="switchTab('stats')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="5" y="14" width="4" height="8" rx="1"/>
+      <rect x="12" y="9" width="4" height="13" rx="1"/>
+      <rect x="19" y="12" width="4" height="10" rx="1"/>
+    </svg>
+    <span>Статистика</span>
+  </button>
+  <button class="tab" data-tab="settings" onclick="switchTab('settings')">
+    <svg class="tab-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="14" cy="14" r="3"/>
+      <path d="M14 3v3m0 16v3M4 14h3m14 0h3M6.5 6.5l2 2m11 11l2 2M6.5 21.5l2-2m11-11l2-2" stroke-linecap="round"/>
+    </svg>
+    <span>Настройки</span>
+  </button>
+</nav>
+
+<div id="modal-backdrop" onclick="closeModal()"></div>
+<div id="modal"></div>
+
+<script>
+// ============ STATE ============
+const STORAGE_KEY = 'medtracker_v1';
+let state = { medications: [], intakes: {}, settings: {} };
+let currentTab = 'today';
+let calendarDate = new Date();
+let selectedDate = new Date();
+calendarDate.setDate(1);
+
+const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const COLORS = ['#007AFF','#34C759','#FF9500','#FF3B30','#AF52DE','#FF2D55','#5AC8FA','#FFCC00'];
+const EXTENDED_COLORS = [
+  '#E63946','#FF6B6B','#DC2F02','#C9184A','#A4133C','#FF4D6D',
+  '#FF8800','#FFA94D','#F77F00','#E85D04','#FB8500','#FFB703',
+  '#FFD60A','#FFE066','#F4A261','#E9C46A','#F9C74F','#2DC653',
+  '#1A7431','#52B788','#40916C','#80ED99','#2D6A4F','#4ECDC4',
+  '#00B4D8','#0096C7','#48CAE4','#2A9D8F','#06A77D','#2196F3',
+  '#1D4ED8','#023E8A','#0077B6','#3A86FF','#4361EE','#9D4EDD',
+  '#7B2CBF','#5A189A','#7209B7','#B5179E','#8338EC','#FF85A1',
+  '#F72585','#A0522D','#8B4513','#6B7280','#374151','#4B5563'
+].filter(c => !COLORS.includes(c));
+const TAB_ORDER = ['calendar','today','meds','stats','settings'];
+
+// ============ STORAGE ============
+try {
+  const s = localStorage.getItem(STORAGE_KEY);
+  if (s) {
+    const parsed = JSON.parse(s);
+    state = { medications: parsed.medications || [], intakes: parsed.intakes || {}, settings: parsed.settings || {} };
+  }
+} catch(e) { console.error(e); }
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e) { alert('Не удалось сохранить данные'); }
+}
+
+// ============ HELPERS ============
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function fmt(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function todayStr() { return fmt(new Date()); }
+function dayMon0(date) { return (date.getDay() + 6) % 7; }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function formatDateHuman(date) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(date); d.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / 86400000);
+  if (diff === 0) return 'Сегодня';
+  if (diff === 1) return 'Завтра';
+  if (diff === -1) return 'Вчера';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
+}
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// ============ GREETINGS ============
+const GREETINGS = {
+  morning: [
+    { emoji: '☀️', text: 'Доброе утро' },
+    { emoji: '🌅', text: 'С добрым утром' },
+    { emoji: '☕', text: 'Утречко доброе' },
+    { emoji: '🌻', text: 'Новый день — новые силы' },
+    { emoji: '🌞', text: 'Просыпаемся' },
+  ],
+  day: [
+    { emoji: '🌤', text: 'Добрый день' },
+    { emoji: '☀️', text: 'Хорошего дня' },
+    { emoji: '🌸', text: 'День в разгаре' },
+    { emoji: '🌿', text: 'Как настроение' },
+    { emoji: '✨', text: 'Продолжаем' },
+  ],
+  evening: [
+    { emoji: '🌇', text: 'Добрый вечер' },
+    { emoji: '🌆', text: 'Вечер в окно' },
+    { emoji: '🍃', text: 'Тихого вечера' },
+    { emoji: '🌙', text: 'Закат близко' },
+    { emoji: '✨', text: 'Вечерний привет' },
+  ],
+  night: [
+    { emoji: '🌙', text: 'Доброй ночи' },
+    { emoji: '🌜', text: 'Поздновато уже' },
+    { emoji: '⭐', text: 'Тихой ночи' },
+    { emoji: '🦉', text: 'Не спится' },
+    { emoji: '💫', text: 'Пора отдыхать' },
+  ]
+};
+
+function getGreetingPeriod() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'day';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+
+let _cachedGreeting = null;
+let _cachedPeriod = null;
+
+function getGreeting() {
+  const period = getGreetingPeriod();
+  if (_cachedGreeting && _cachedPeriod === period) return _cachedGreeting;
+  const variants = GREETINGS[period];
+  const last = state.settings.lastGreeting;
+  let pool = variants;
+  if (last && last.period === period) {
+    const filtered = variants.filter(v => v.text !== last.text);
+    if (filtered.length > 0) pool = filtered;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  _cachedGreeting = pick;
+  _cachedPeriod = period;
+  state.settings.lastGreeting = { text: pick.text, period };
+  save();
+  return pick;
+}
+
+// ============ THEME ============
+function applyTheme() {
+  const theme = state.settings.theme || 'auto';
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+  updateThemeColor();
+}
+
+function updateThemeColor() {
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
+  const theme = state.settings.theme || 'auto';
+  const add = (color, media) => {
+    const m = document.createElement('meta');
+    m.name = 'theme-color'; m.content = color;
+    if (media) m.media = media;
+    document.head.appendChild(m);
+  };
+  if (theme === 'dark') add('#000000');
+  else if (theme === 'pink') add('#FFF0F5');
+  else if (theme === 'light') add('#F2F2F7');
+  else {
+    add('#F2F2F7', '(prefers-color-scheme: light)');
+    add('#000000', '(prefers-color-scheme: dark)');
+  }
+}
+
+function setTheme(theme) {
+  state.settings.theme = theme;
+  save();
+  applyTheme();
+  render();
+}
+
+// ============ SCHEDULE LOGIC ============
+function isMedActiveOnDate(med, date) {
+  const s = med.schedule;
+  const dateStr = fmt(date);
+
+  // 0. Если таблетки кончились — скрываем с этого дня и далее
+  if (med.pillsLeft != null && med.pillsLeft <= 0) {
+    if (med.pillsEmptyAfter) {
+      if (dateStr > med.pillsEmptyAfter) return false;
+    } else {
+      if (dateStr >= todayStr()) return false;
+    }
+  }
+
+  // 1. День недели
+  if (!s.days.includes(dayMon0(date))) return false;
+  // 2. Период курса
+  if (s.startDate && dateStr < s.startDate) return false;
+  if (s.endDate && dateStr > s.endDate) return false;
+  // 3. Цикл (перерывы)
+  if (s.cycle && s.cycle.onDays > 0) {
+    const cycStart = s.cycle.start || s.startDate || todayStr();
+    const startMs = new Date(cycStart + 'T00:00:00').getTime();
+    const dayMs = 86400000;
+    const targetMs = new Date(dateStr + 'T00:00:00').getTime();
+    const dayIndex = Math.floor((targetMs - startMs) / dayMs);
+    if (dayIndex < 0) return false;
+    const cycleLen = s.cycle.onDays + (s.cycle.offDays || 0);
+    const pos = dayIndex % cycleLen;
+    if (pos >= s.cycle.onDays) return false;
+  }
+  return true;
+}
+
+// ============ DATA ============
+function getDosesForDate(date) {
+  const dateStr = fmt(date);
+  const result = [];
+  for (const med of state.medications) {
+    if (!isMedActiveOnDate(med, date)) continue;
+    for (const time of med.schedule.times) {
+      const key = med.id + '|' + time;
+      result.push({
+        med, time, key,
+        taken: !!(state.intakes[dateStr] && state.intakes[dateStr][key])
+      });
+    }
+  }
+  return result.sort((a,b) => a.time.localeCompare(b.time));
+}
+
+function adjustPills(medId, delta, dateStr) {
+  const med = state.medications.find(m => m.id === medId);
+  if (!med || med.pillsLeft == null) return;
+  med.pillsLeft = (med.pillsLeft || 0) + delta;
+  if (med.pillsLeft <= 0) {
+    if (dateStr) med.pillsEmptyAfter = dateStr;
+  } else {
+    delete med.pillsEmptyAfter;
+  }
+}
+
+function toggleIntake(dateStr, key) {
+  const medId = key.split('|')[0];
+  if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
+  if (state.intakes[dateStr][key]) {
+    delete state.intakes[dateStr][key];
+    adjustPills(medId, +1, dateStr);
+  } else {
+    state.intakes[dateStr][key] = true;
+    adjustPills(medId, -1, dateStr);
+  }
+  save();
+  render();
+  const target = [...document.querySelectorAll('.dose-item')].find(el => el.dataset.doseKey === dateStr + '|' + key);
+  if (target && target.classList.contains('done')) {
+    requestAnimationFrame(() => {
+      target.classList.add('just-toggled');
+      setTimeout(() => target.classList.remove('just-toggled'), 450);
+    });
+  }
+}
+
+function takeAllPending(dateStr) {
+  const date = new Date(dateStr + 'T00:00:00');
+  const doses = getDosesForDate(date);
+  const pending = doses.filter(d => !d.taken);
+  if (pending.length === 0) return;
+  if (!state.intakes[dateStr]) state.intakes[dateStr] = {};
+  for (const dose of pending) {
+    state.intakes[dateStr][dose.key] = true;
+    adjustPills(dose.med.id, -1, dateStr);
+  }
+  save();
+  render();
+}
+
+function getDayStatus(date) {
+  const doses = getDosesForDate(date);
+  if (doses.length === 0) return 'none';
+  const taken = doses.filter(d => d.taken).length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(date); d.setHours(0,0,0,0);
+  if (d < today) {
+    if (taken === doses.length) return 'done';
+    if (taken === 0) return 'missed';
+    return 'partial';
+  }
+  if (d.getTime() === today.getTime()) {
+    return taken === doses.length ? 'done' : 'today';
+  }
+  return 'future';
+}
+
+// ============ PILLS ============
+function getPillsDisplay(med) {
+  if (med.pillsLeft == null) return null;
+  const left = Math.max(0, med.pillsLeft);
+  const dosesPerDay = med.schedule.times.length;
+  const daysPerWeek = med.schedule.days.length;
+  const avgPerDay = (dosesPerDay * daysPerWeek) / 7;
+  let daysLeft = null;
+  if (avgPerDay > 0) daysLeft = Math.floor(left / avgPerDay);
+  const low = left <= 0 || (daysLeft !== null && daysLeft <= 3);
+  return { left, daysLeft, low };
+}
+
+// ============ WELCOME ============
+function showWelcomeIfNeeded() {
+  if (!state.settings.userName) {
+    document.getElementById('welcome').classList.remove('hidden');
+    setTimeout(() => document.getElementById('welcome-name').focus(), 400);
+  } else {
+    document.getElementById('welcome').classList.add('hidden');
+  }
+}
+
+function saveWelcomeName() {
+  const input = document.getElementById('welcome-name');
+  const name = input.value.trim();
+  if (!name) {
+    input.style.boxShadow = '0 0 0 3px rgba(255,59,48,0.5), var(--shadow)';
+    input.focus();
+    setTimeout(() => { input.style.boxShadow = ''; }, 800);
+    return;
+  }
+  state.settings.userName = name;
+  save();
+  const welcome = document.getElementById('welcome');
+  welcome.style.opacity = '0';
+  setTimeout(() => {
+    welcome.classList.add('hidden');
+    welcome.style.opacity = '';
+    render(true);
+  }, 400);
+}
+
+// ============ RENDER ============
+function render(animate, slideDir) {
+  const app = document.getElementById('app');
+  if (currentTab === 'calendar') app.innerHTML = renderCalendar();
+  else if (currentTab === 'today') app.innerHTML = renderToday();
+  else if (currentTab === 'meds') app.innerHTML = renderMeds();
+  else if (currentTab === 'stats') app.innerHTML = renderStats();
+  else if (currentTab === 'settings') app.innerHTML = renderSettings();
+
+  const view = app.querySelector('.view');
+  if (view) {
+    if (slideDir) {
+      view.style.transition = 'none';
+      view.style.transform = `translateX(${slideDir === 'left' ? '100%' : '-100%'})`;
+      view.style.opacity = '0';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          view.style.transition = 'transform 0.28s cubic-bezier(0.4,0,0.2,1), opacity 0.28s ease-out';
+          view.style.transform = 'translateX(0)';
+          view.style.opacity = '1';
+        });
+      });
+      setTimeout(() => {
+        view.style.transition = '';
+        view.style.transform = '';
+        view.style.opacity = '';
+      }, 380);
+    } else if (animate) {
+      view.classList.add('animate-in');
+    }
+  }
+  document.querySelectorAll('#tabbar .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === currentTab);
+  });
+  updateBadge();
+}
+
+function updateBadge() {
+  const doses = getDosesForDate(new Date());
+  const pending = doses.filter(d => !d.taken).length;
+  const badge = document.getElementById('today-badge');
+  if (pending > 0) {
+    if (badge.textContent !== String(pending)) {
+      badge.textContent = pending;
+      badge.classList.remove('hidden');
+      badge.style.animation = 'none';
+      void badge.offsetWidth;
+      badge.style.animation = '';
+    }
+  } else badge.classList.add('hidden');
+}
+
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startOffset = dayMon0(firstDay);
+  const daysInMonth = lastDay.getDate();
+  const today = todayStr();
+  const sel = fmt(selectedDate);
+  const hasMeds = state.medications.length > 0;
+
+  let daysHtml = '';
+  for (let i = 0; i < startOffset; i++) daysHtml += '<div class="day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const dateStr = fmt(date);
+    const doses = getDosesForDate(date);
+    const status = getDayStatus(date);
+    const isToday = dateStr === today;
+    const isSelected = dateStr === sel;
+    let dotsHtml = '';
+    const maxDots = Math.min(doses.length, 4);
+    for (let i = 0; i < maxDots; i++) {
+      const dose = doses[i];
+      let cls = '';
+      if (dose.taken) cls = 'done';
+      else if (status === 'missed' || status === 'partial') cls = 'missed';
+      dotsHtml += '<div class="dot ' + cls + '" style="animation-delay:' + (i * 40) + 'ms"></div>';
+    }
+    daysHtml += '<div class="day ' + (isToday?'today ':'') + (isSelected?'selected':'') + '" onclick="selectDay(\'' + dateStr + '\')">' +
+      '<div class="day-num">' + d + '</div>' +
+      '<div class="dots">' + dotsHtml + '</div></div>';
+  }
+  const totalCells = startOffset + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let i = 0; i < remaining; i++) daysHtml += '<div class="day empty"></div>';
+
+  const monthLabel = MONTHS[month] + ' ' + year;
+
+  return '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"></div>' +
+      '<div class="nav-title">Календарь</div>' +
+      '<div class="nav-right"><button class="nav-btn-text" onclick="goToday()">Сегодня</button></div>' +
+    '</div>' +
+    '<div class="month-switcher">' +
+      '<button class="month-btn" onclick="changeMonth(-1)">‹</button>' +
+      '<div class="month-title">' + monthLabel + '</div>' +
+      '<button class="month-btn" onclick="changeMonth(1)">›</button>' +
+    '</div>' +
+    '<div class="weekdays">' + WEEKDAYS.map(d => '<div>' + d + '</div>').join('') + '</div>' +
+    '<div class="calendar-grid">' + daysHtml + '</div>' +
+    (hasMeds ? '<div class="day-detail">' +
+      '<div class="section-header">' + formatDateHuman(selectedDate) + '</div>' +
+      renderDayDoses(selectedDate) +
+    '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавьте первое лекарство в разделе «Лекарства»</div></div>') +
+  '</div>';
+}
+
+function renderDayDoses(date) {
+  const doses = getDosesForDate(date);
+  const dateStr = fmt(date);
+  if (doses.length === 0) {
+    return '<div class="empty-state" style="padding:30px 20px"><div class="empty-icon">—</div><div class="empty-sub">Нет приёмов на этот день</div></div>';
+  }
+  const taken = doses.filter(d => d.taken).length;
+  const pending = doses.length - taken;
+  let html = '<div class="day-progress">Выпито ' + taken + ' из ' + doses.length + '</div>';
+  if (pending > 0) {
+    html += '<button class="take-all-btn" onclick="takeAllPending(\'' + dateStr + '\')">Принять все оставшиеся (' + pending + ')</button>';
+  }
+  html += '<div class="dose-list">';
+  for (const dose of doses) {
+    const safeName = escapeHtml(dose.med.name);
+    const safeDosage = escapeHtml(dose.med.dosage || '');
+    const jsKey = dose.key.replace(/'/g, "\\'");
+    const attrKey = escapeHtml(dateStr + '|' + dose.key);
+    html += '<div class="dose-item ' + (dose.taken?'done':'') + '" data-dose-key="' + attrKey + '" onclick="toggleIntake(\'' + dateStr + '\',\'' + jsKey + '\')">' +
+      '<div class="dose-color" style="background:' + dose.med.color + '"></div>' +
+      '<div class="dose-info"><div class="dose-name">' + safeName + '</div>' +
+      '<div class="dose-time">' + dose.time + (safeDosage ? ' · ' + safeDosage : '') + '</div></div>' +
+      '<div class="dose-check">' + (dose.taken ? '✓' : '') + '</div>' +
+    '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderToday() {
+  const doses = getDosesForDate(new Date());
+  const taken = doses.filter(d => d.taken).length;
+  const total = doses.length;
+  const g = getGreeting();
+  const name = state.settings.userName ? ', ' + state.settings.userName : '';
+  const dateStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const circumference = 2 * Math.PI * 42;
+  const offset = circumference * (1 - (total ? taken/total : 0));
+
+  let hero = '';
+  if (total > 0) {
+    hero = '<div class="progress-ring">' +
+      '<svg viewBox="0 0 100 100">' +
+        '<circle cx="50" cy="50" r="42" stroke="var(--fill)" stroke-width="8" fill="none"/>' +
+        '<circle class="progress" cx="50" cy="50" r="42" stroke="var(--green)" stroke-width="8" fill="none" ' +
+          'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" ' +
+          'stroke-linecap="round" transform="rotate(-90 50 50)"/>' +
+      '</svg>' +
+      '<div class="progress-label">' + taken + '<span>/' + total + '</span></div>' +
+    '</div>';
+  }
+
+  return '<div class="view">' +
+    '<div class="greeting-hero">' +
+      '<div class="greeting-line">' +
+        '<span class="greeting-emoji-wrap">' + g.emoji + '</span>' +
+        '<span class="greeting-text">' + g.text + name + '!</span>' +
+      '</div>' +
+      '<div class="greeting-sub">' + dateStr + '</div>' +
+    '</div>' +
+    '<div class="today-hero">' + hero + '</div>' +
+    renderDayDoses(new Date()) +
+  '</div>';
+}
+
+function renderMeds() {
+  let listHtml;
+  if (state.medications.length === 0) {
+    listHtml = '<div class="empty-state">' +
+      '<div class="empty-icon">💊</div>' +
+      '<div class="empty-title">Пока нет лекарств</div>' +
+      '<div class="empty-sub">Нажмите «+» в правом верхнем углу, чтобы добавить</div>' +
+    '</div>';
+  } else {
+    listHtml = '<div class="med-list">';
+    for (const med of state.medications) {
+      const daysStr = med.schedule.days.length === 7 ? 'Каждый день' :
+        (med.schedule.days.length === 0 ? 'Нет дней' :
+          med.schedule.days.map(d => WEEKDAYS[d]).join(', '));
+      const timesStr = med.schedule.times.join(', ');
+      const pills = getPillsDisplay(med);
+
+      let courseHtml = '';
+      const s = med.schedule;
+      const today = todayStr();
+      const ended = s.endDate && today > s.endDate;
+      if (ended) {
+        courseHtml = '<div class="med-course ended">Курс завершён ' + formatShortDate(s.endDate) + '</div>';
+      } else {
+        const parts = [];
+        if (s.startDate && s.endDate) parts.push('Курс: ' + formatShortDate(s.startDate) + ' – ' + formatShortDate(s.endDate));
+        else if (s.startDate) parts.push('Курс с ' + formatShortDate(s.startDate));
+        else if (s.endDate) parts.push('До ' + formatShortDate(s.endDate));
+        if (s.cycle && s.cycle.onDays > 0) {
+          parts.push('Цикл: ' + s.cycle.onDays + ' через ' + (s.cycle.offDays || 0));
+        }
+        if (parts.length > 0) {
+          courseHtml = '<div class="med-course' + (s.cycle ? ' cycle' : '') + '">' + parts.join(' · ') + '</div>';
+        }
+      }
+
+      let pillsHtml = '';
+      if (pills) {
+        if (pills.left <= 0) {
+          pillsHtml = '<div class="med-pills low">Нет таблеток</div>';
+        } else if (pills.low) {
+          pillsHtml = '<div class="med-pills low">Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '') + '</div>';
+        } else {
+          pillsHtml = '<div class="med-pills">Осталось: ' + pills.left + (pills.daysLeft !== null ? ' · на ' + pills.daysLeft + ' дн.' : '') + '</div>';
+        }
+      }
+
+      listHtml += '<div class="med-card" onclick="openMedModal(\'' + med.id + '\')">' +
+        '<div class="med-color-bar" style="background:' + med.color + '"></div>' +
+        '<div class="med-content">' +
+          '<div class="med-name">' + escapeHtml(med.name) + '</div>' +
+          (med.dosage ? '<div class="med-dosage">' + escapeHtml(med.dosage) + '</div>' : '') +
+          '<div class="med-schedule">' + daysStr + ' · ' + timesStr + '</div>' +
+          courseHtml +
+          pillsHtml +
+        '</div>' +
+        '<div class="med-chevron">›</div>' +
+      '</div>';
+    }
+    listHtml += '</div>';
+  }
+
+  return '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"></div>' +
+      '<div class="nav-title">Лекарства</div>' +
+      '<div class="nav-right"><button class="nav-btn-icon" onclick="openMedModal()">+</button></div>' +
+    '</div>' +
+    listHtml +
+  '</div>';
+}
+
+// ============ STATS ============
+function computeStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  function dayTotals(date) {
+    const doses = getDosesForDate(date);
+    return { total: doses.length, taken: doses.filter(d => d.taken).length };
+  }
+
+  let wTotal = 0, wTaken = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const t = dayTotals(d);
+    wTotal += t.total; wTaken += t.taken;
+  }
+
+  let mTotal = 0, mTaken = 0;
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const t = dayTotals(d);
+    mTotal += t.total; mTaken += t.taken;
+  }
+
+  let streak = 0;
+  const todayDoses = getDosesForDate(today);
+  if (todayDoses.length > 0 && todayDoses.every(x => x.taken)) streak++;
+  for (let i = 1; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const doses = getDosesForDate(d);
+    if (doses.length === 0) continue;
+    if (doses.every(x => x.taken)) streak++;
+    else break;
+  }
+
+  let bestStreak = 0;
+  const dates = Object.keys(state.intakes).sort();
+  if (dates.length > 0) {
+    const start = new Date(dates[0]);
+    const cur = new Date(start);
+    let run = 0;
+    while (cur <= today) {
+      const doses = getDosesForDate(cur);
+      if (doses.length > 0) {
+        if (doses.every(x => x.taken)) {
+          run++;
+          if (run > bestStreak) bestStreak = run;
+        } else {
+          run = 0;
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+  }
+  if (streak > bestStreak) bestStreak = streak;
+
+  const perMed = [];
+  for (const med of state.medications) {
+    let total = 0, taken = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      if (!isMedActiveOnDate(med, d)) continue;
+      const dateStr = fmt(d);
+      for (const time of med.schedule.times) {
+        const key = med.id + '|' + time;
+        total++;
+        if (state.intakes[dateStr] && state.intakes[dateStr][key]) taken++;
+      }
+    }
+    if (total > 0) {
+      perMed.push({ name: med.name, color: med.color, pct: Math.round(taken / total * 100), total, taken });
+    }
+  }
+  perMed.sort((a, b) => b.pct - a.pct);
+
+  return {
+    weekPct: wTotal > 0 ? Math.round(wTaken / wTotal * 100) : 0,
+    monthPct: mTotal > 0 ? Math.round(mTaken / mTotal * 100) : 0,
+    streak, bestStreak, perMed,
+    weekTotal: wTotal, weekTaken: wTaken
+  };
+}
+
+function renderWeekChart() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayStr_ = fmt(today);
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const doses = getDosesForDate(d);
+    const taken = doses.filter(x => x.taken).length;
+    const ratio = doses.length > 0 ? taken / doses.length : 0;
+    const dayName = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()];
+    days.push({ ratio, total: doses.length, taken, dayName, isToday: fmt(d) === todayStr_ });
+  }
+  let cols = '';
+  for (const day of days) {
+    let cls = 'empty';
+    let h = 0;
+    if (day.total > 0) {
+      h = Math.max(day.ratio * 100, 4);
+      if (day.ratio === 1) cls = 'full';
+      else if (day.ratio > 0) cls = 'partial';
+    }
+    cols += '<div class="week-col">' +
+      '<div class="week-bar-area">' +
+        (day.total > 0 ? '<div class="week-bar ' + cls + '" style="height:' + h + '%"></div>' : '') +
+      '</div>' +
+      '<div class="week-label' + (day.isToday ? ' today' : '') + '">' + day.dayName + '</div>' +
+    '</div>';
+  }
+  return '<div class="week-chart">' + cols + '</div>';
+}
+
+function renderStats() {
+  let html = '<div class="view">' +
+    '<div class="nav-header"><div class="nav-left"></div><div class="nav-title">Статистика</div><div class="nav-right"></div></div>';
+
+  if (state.medications.length === 0) {
+    html += '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавьте лекарства и отмечайте приёмы</div></div></div>';
+    return html;
+  }
+
+  const s = computeStats();
+
+  html += '<div class="stats-row">' +
+    '<div class="stat-card"><div class="stat-value">' + s.streak + '</div><div class="stat-label">дней подряд</div></div>' +
+    '<div class="stat-card"><div class="stat-value green">' + s.bestStreak + '</div><div class="stat-label">лучшая серия</div></div>' +
+  '</div>';
+
+  html += '<div class="stats-row">' +
+    '<div class="stat-card"><div class="stat-value">' + s.weekPct + '%</div><div class="stat-label">за 7 дней</div></div>' +
+    '<div class="stat-card"><div class="stat-value">' + s.monthPct + '%</div><div class="stat-label">за 30 дней</div></div>' +
+  '</div>';
+
+  html += '<div class="section-header" style="padding-top:8px">Последние 7 дней</div>';
+  html += renderWeekChart();
+
+  if (s.perMed.length > 0) {
+    html += '<div class="section-header">По лекарствам (30 дней)</div>';
+    html += '<div class="settings-group">';
+    for (const pm of s.perMed) {
+      let cls = 'bad';
+      if (pm.pct >= 90) cls = 'good';
+      else if (pm.pct >= 60) cls = 'mid';
+      html += '<div class="per-med-row">' +
+        '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + pm.color + ';margin-right:8px"></span>' + escapeHtml(pm.name) + '</span>' +
+        '<span class="per-med-pct ' + cls + '">' + pm.pct + '%</span>' +
+      '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+// ============ SETTINGS ============
+function renderSettings() {
+  const currentTheme = state.settings.theme || 'auto';
+  const themes = [
+    { id: 'light', label: 'Светлая' },
+    { id: 'dark', label: 'Тёмная' },
+    { id: 'pink', label: 'Розовая' },
+    { id: 'auto', label: 'Как в системе' },
+  ];
+  const themeRows = themes.map(t =>
+    '<button class="settings-row" onclick="setTheme(\'' + t.id + '\')">' +
+      '<span>' + t.label + '</span>' +
+      (currentTheme === t.id ? '<span class="check">✓</span>' : '') +
+    '</button>'
+  ).join('');
+
+  const notifEnabled = !!(state.settings.notifications && state.settings.notifications.enabled);
+  const notifSupported = ('Notification' in window);
+
+  return '<div class="view">' +
+    '<div class="nav-header">' +
+      '<div class="nav-left"></div>' +
+      '<div class="nav-title">Настройки</div>' +
+      '<div class="nav-right"></div>' +
+    '</div>' +
+
+    '<div class="settings-section">' +
+      '<div class="section-header">Профиль</div>' +
+      '<div class="settings-group">' +
+        '<button class="settings-row" onclick="openNameModal()"><span>Имя</span><span class="settings-value">' + escapeHtml(state.settings.userName || '—') + ' ›</span></button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="settings-section">' +
+      '<div class="section-header">Напоминания</div>' +
+      '<div class="settings-group">' +
+        '<div class="settings-row" onclick="toggleNotifications()" style="cursor:pointer">' +
+          '<span>Уведомления о приёме</span>' +
+          '<div class="switch ' + (notifEnabled ? 'on' : '') + '" id="notif-switch"></div>' +
+        '</div>' +
+      '</div>' +
+      (!notifSupported ? '<div class="settings-footer" style="text-align:left;padding:8px 4px">Уведомления не поддерживаются этим браузером.</div>' :
+       '<div class="settings-footer" style="text-align:left;padding:8px 4px">Напоминание придёт примерно за 5–10 минут до приёма. На iOS уведомления работают только в установленном на домашний экран приложении (iOS 16.4+).</div>') +
+    '</div>' +
+
+    '<div class="settings-section">' +
+      '<div class="section-header">Оформление</div>' +
+      '<div class="settings-group">' + themeRows + '</div>' +
+    '</div>' +
+
+    '<div class="settings-section">' +
+      '<div class="section-header">Данные</div>' +
+      '<div class="settings-group">' +
+        '<button class="settings-row" onclick="exportData()"><span>Экспорт в JSON</span><span class="chevron">›</span></button>' +
+        '<button class="settings-row" onclick="exportCSV()"><span>Экспорт в CSV (для врача)</span><span class="chevron">›</span></button>' +
+        '<button class="settings-row" onclick="document.getElementById(\'import-file\').click()"><span>Импорт из JSON</span><span class="chevron">›</span></button>' +
+        '<input type="file" id="import-file" accept="application/json" style="display:none" onchange="importData(this)">' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="settings-section">' +
+      '<div class="section-header">Опасная зона</div>' +
+      '<div class="settings-group">' +
+        '<button class="settings-row danger" onclick="resetAll()"><span>Сбросить все данные</span></button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="settings-footer">Все данные хранятся только на вашем устройстве.<br>Регулярно делайте экспорт для резервной копии.</div>' +
+  '</div>';
+}
+
+// ============ ACTIONS ============
+function switchTab(tab) {
+  if (currentTab === tab) return;
+  const fromIdx = TAB_ORDER.indexOf(currentTab);
+  const toIdx = TAB_ORDER.indexOf(tab);
+  let dir = null;
+  if (fromIdx >= 0 && toIdx >= 0) dir = toIdx > fromIdx ? 'left' : 'right';
+  currentTab = tab;
+  render(false, dir);
+  window.scrollTo(0, 0);
+}
+
+function changeMonth(delta) {
+  const newMonth = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + delta, 1);
+  calendarDate = newMonth;
+  const day = selectedDate.getDate();
+  const lastDay = new Date(newMonth.getFullYear(), newMonth.getMonth() + 1, 0).getDate();
+  selectedDate = new Date(newMonth.getFullYear(), newMonth.getMonth(), Math.min(day, lastDay));
+  state.settings.selectedDate = fmt(selectedDate);
+  save();
+  render();
+}
+
+function goToday() {
+  calendarDate = new Date(); calendarDate.setDate(1);
+  selectedDate = new Date();
+  state.settings.selectedDate = fmt(selectedDate);
+  save();
+  render();
+}
+
+function selectDay(dateStr) {
+  const parts = dateStr.split('-').map(Number);
+  selectedDate = new Date(parts[0], parts[1]-1, parts[2]);
+  state.settings.selectedDate = dateStr;
+  save();
+  render();
+}
+
+// ============ MODAL ============
+let editingMed = null;
+
+function openModal() {
+  document.getElementById('modal-backdrop').classList.add('open');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  const m = document.getElementById('modal');
+  m.classList.remove('open');
+  m.classList.remove('dragging');
+  m.style.transform = '';
+  document.body.style.overflow = '';
+  editingMed = null;
+  modalTouch = null;
+}
+
+function openNameModal() {
+  const currentName = state.settings.userName || '';
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Ваше имя</div>' +
+      '<button class="modal-save" onclick="saveNameModal()">Готово</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="form-section">' +
+        '<label class="form-label">Как к вам обращаться?</label>' +
+        '<input class="form-input" id="f-name-edit" type="text" value="' + escapeHtml(currentName) + '" placeholder="Имя" autocomplete="off">' +
+      '</div>' +
+    '</div>';
+  openModal();
+  setTimeout(() => document.getElementById('f-name-edit').focus(), 350);
+}
+
+function saveNameModal() {
+  const v = document.getElementById('f-name-edit').value.trim();
+  if (!v) { alert('Введите имя'); return; }
+  state.settings.userName = v;
+  save();
+  closeModal();
+  render();
+}
+
+function openMedModal(medId) {
+  if (medId) {
+    const m = state.medications.find(x => x.id === medId);
+    if (!m) return;
+    editingMed = JSON.parse(JSON.stringify(m));
+    if (!editingMed.schedule) editingMed.schedule = { days: [0,1,2,3,4,5,6], times: ['08:00'] };
+    if (editingMed.schedule.startDate === undefined) editingMed.schedule.startDate = null;
+    if (editingMed.schedule.endDate === undefined) editingMed.schedule.endDate = null;
+    if (editingMed.schedule.cycle === undefined) editingMed.schedule.cycle = null;
+    if (editingMed.pillsLeft === undefined) editingMed.pillsLeft = null;
+  } else {
+    editingMed = {
+      id: uid(), name: '', dosage: '', color: COLORS[0], note: '', pillsLeft: null,
+      schedule: {
+        days: [0,1,2,3,4,5,6], times: ['08:00'],
+        startDate: null, endDate: null, cycle: null
+      }
+    };
+  }
+  renderMedModal();
+  openModal();
+}
+
+function renderMedModal() {
+  const med = editingMed;
+  const isEdit = state.medications.some(m => m.id === med.id);
+  const s = med.schedule;
+
+  const daysChips = WEEKDAYS.map((d, i) =>
+    '<button class="chip ' + (s.days.includes(i)?'active':'') + '" onclick="toggleDay(' + i + ')">' + d + '</button>'
+  ).join('');
+
+  const timeRows = s.times.map((t, i) =>
+    '<div class="time-row">' +
+      '<input class="form-input time-input" type="time" value="' + t + '" onchange="updateTime(' + i + ', this.value)">' +
+      (s.times.length > 1 ? '<button class="time-remove" onclick="removeTime(' + i + ')">−</button>' : '') +
+    '</div>'
+  ).join('');
+
+  const baseColorBtns = COLORS.map(c =>
+    '<button class="color-btn ' + (med.color===c?'selected':'') + '" style="background:' + c + '" onclick="pickColor(\'' + c + '\')"></button>'
+  ).join('');
+
+  const isCustomColor = !COLORS.includes(med.color);
+  const moreBtn = '<button class="color-btn color-btn-more ' + (isCustomColor?'selected':'') + '" onclick="toggleAllColors()"></button>';
+
+  let colorGrid = '';
+  if (med._showAllColors) {
+    const gridBtns = EXTENDED_COLORS.map(c => {
+      const isSel = med.color === c && !COLORS.includes(c);
+      return '<button class="color-grid-btn ' + (isSel?'selected':'') + '" style="background:' + c + '" onclick="pickColor(\'' + c + '\')"></button>';
+    }).join('');
+    const customPicker = '<label class="color-grid-btn color-grid-btn-custom" title="Свой цвет">' +
+      '<input type="color" value="' + med.color + '" onchange="pickColor(this.value)">' +
+    '</label>';
+    colorGrid = '<div class="color-grid">' + gridBtns + customPicker + '</div>';
+  }
+
+  const isCourse = !!(s.startDate || s.endDate);
+  const isCycle = !!s.cycle;
+
+  let periodHtml =
+    '<div class="form-section">' +
+      '<label class="form-label">Период приёма</label>' +
+      '<div class="segment-row">' +
+        '<button class="segment-btn ' + (!isCourse?'active':'') + '" onclick="setMedPeriodType(\'forever\')">Постоянно</button>' +
+        '<button class="segment-btn ' + (isCourse?'active':'') + '" onclick="setMedPeriodType(\'course\')">Курсом</button>' +
+      '</div>';
+
+  if (isCourse) {
+    periodHtml +=
+      '<div class="form-row-2">' +
+        '<div>' +
+          '<label class="form-label form-label-sm">Начало</label>' +
+          '<input class="form-input" type="date" id="f-start-date" value="' + (s.startDate || '') + '" onchange="captureFormValues()">' +
+        '</div>' +
+        '<div>' +
+          '<label class="form-label form-label-sm">Конец (необяз.)</label>' +
+          '<input class="form-input" type="date" id="f-end-date" value="' + (s.endDate || '') + '" onchange="captureFormValues()">' +
+        '</div>' +
+      '</div>' +
+      '<div class="form-hint">Оставьте «Конец» пустым, чтобы курс был бессрочным.</div>';
+
+    periodHtml +=
+      '<label class="form-check-row">' +
+        '<span>С перерывами (цикл)</span>' +
+        '<input type="checkbox" ' + (isCycle?'checked':'') + ' onchange="toggleMedCycle()">' +
+      '</label>';
+
+    if (isCycle && s.cycle) {
+      periodHtml +=
+        '<div class="form-sub">' +
+          '<div class="form-row-2">' +
+            '<div>' +
+              '<label class="form-label form-label-sm">Пить, дней</label>' +
+              '<input class="form-input" type="number" min="1" id="f-cycle-on" value="' + s.cycle.onDays + '" onchange="captureFormValues()">' +
+            '</div>' +
+            '<div>' +
+              '<label class="form-label form-label-sm">Перерыв, дней</label>' +
+              '<input class="form-input" type="number" min="0" id="f-cycle-off" value="' + (s.cycle.offDays || 0) + '" onchange="captureFormValues()">' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-hint">Цикл начнётся с даты начала приёма. Пример: 7 / 7 = неделю пьём, неделю отдыхаем.</div>' +
+        '</div>';
+    }
+  }
+  periodHtml += '</div>';
+
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">' + (isEdit ? 'Изменить' : 'Новое лекарство') + '</div>' +
+      '<button class="modal-save" onclick="saveMedFromForm()">Сохранить</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="form-section">' +
+        '<label class="form-label">Название *</label>' +
+        '<input class="form-input" id="f-name" type="text" placeholder="Например, Витамин D" value="' + escapeHtml(med.name) + '" autocomplete="off">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Дозировка</label>' +
+        '<input class="form-input" id="f-dosage" type="text" placeholder="1 таблетка" value="' + escapeHtml(med.dosage) + '" autocomplete="off">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Цвет</label>' +
+        '<div class="color-picker">' + baseColorBtns + moreBtn + '</div>' +
+        colorGrid +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Дни недели</label>' +
+        '<div class="day-chips">' + daysChips + '</div>' +
+        '<button class="link-btn" onclick="setAllDays()">' + (s.days.length===7 ? 'Снять все' : 'Каждый день') + '</button>' +
+      '</div>' +
+      periodHtml +
+      '<div class="form-section">' +
+        '<label class="form-label">Время приёма</label>' +
+        '<div class="preset-btns">' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\'])">Утро</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'13:00\'])">День</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'20:00\'])">Вечер</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'20:00\'])">2 раза</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'14:00\',\'20:00\'])">3 раза</button>' +
+        '</div>' +
+        '<div class="time-list">' + timeRows + '</div>' +
+        '<button class="link-btn" onclick="addTime()">+ Добавить время</button>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Осталось таблеток</label>' +
+        '<input class="form-input" id="f-pills" type="number" min="0" inputmode="numeric" placeholder="Не отслеживается" value="' + (med.pillsLeft != null ? med.pillsLeft : '') + '">' +
+        '<div class="form-hint">Оставьте пустым, чтобы не отслеживать. Каждый отмеченный приём уменьшает количество. При нуле лекарство пропадёт из календаря.</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Заметка</label>' +
+        '<textarea class="form-input form-textarea" id="f-note" placeholder="Необязательно">' + escapeHtml(med.note) + '</textarea>' +
+      '</div>' +
+      (isEdit ? '<button class="delete-btn" onclick="deleteMed(\'' + med.id + '\')">Удалить лекарство</button>' : '') +
+    '</div>';
+}
+
+function captureFormValues() {
+  const n = document.getElementById('f-name'); if (n) editingMed.name = n.value;
+  const d = document.getElementById('f-dosage'); if (d) editingMed.dosage = d.value;
+  const t = document.getElementById('f-note'); if (t) editingMed.note = t.value;
+  const sd = document.getElementById('f-start-date'); if (sd) editingMed.schedule.startDate = sd.value || null;
+  const ed = document.getElementById('f-end-date'); if (ed) editingMed.schedule.endDate = ed.value || null;
+  const on = document.getElementById('f-cycle-on');
+  const off = document.getElementById('f-cycle-off');
+  if (on && off && editingMed.schedule.cycle) {
+    const onV = parseInt(on.value, 10);
+    const offV = parseInt(off.value, 10);
+    if (!isNaN(onV) && onV >= 1) editingMed.schedule.cycle.onDays = onV;
+    if (!isNaN(offV) && offV >= 0) editingMed.schedule.cycle.offDays = offV;
+  }
+  if (editingMed.schedule.cycle && editingMed.schedule.startDate) {
+    editingMed.schedule.cycle.start = editingMed.schedule.startDate;
+  }
+}
+
+function pickColor(c) {
+  captureFormValues();
+  editingMed.color = c;
+  editingMed._showAllColors = false;
+  renderMedModal();
+}
+
+function toggleAllColors() {
+  captureFormValues();
+  editingMed._showAllColors = !editingMed._showAllColors;
+  renderMedModal();
+}
+
+function setMedPeriodType(type) {
+  captureFormValues();
+  if (type === 'forever') {
+    editingMed.schedule.startDate = null;
+    editingMed.schedule.endDate = null;
+    editingMed.schedule.cycle = null;
+  } else {
+    if (!editingMed.schedule.startDate) editingMed.schedule.startDate = todayStr();
+  }
+  renderMedModal();
+}
+
+function toggleMedCycle() {
+  captureFormValues();
+  if (editingMed.schedule.cycle) {
+    editingMed.schedule.cycle = null;
+  } else {
+    if (!editingMed.schedule.startDate) {
+      editingMed.schedule.startDate = todayStr();
+    }
+    editingMed.schedule.cycle = {
+      onDays: 5,
+      offDays: 2,
+      start: editingMed.schedule.startDate
+    };
+  }
+  renderMedModal();
+}
+
+function toggleDay(i) {
+  captureFormValues();
+  const idx = editingMed.schedule.days.indexOf(i);
+  if (idx >= 0) editingMed.schedule.days.splice(idx, 1);
+  else editingMed.schedule.days.push(i);
+  editingMed.schedule.days.sort((a,b) => a-b);
+  renderMedModal();
+}
+
+function setAllDays() {
+  captureFormValues();
+  editingMed.schedule.days = editingMed.schedule.days.length === 7 ? [] : [0,1,2,3,4,5,6];
+  renderMedModal();
+}
+
+function applyTimePreset(times) {
+  captureFormValues();
+  editingMed.schedule.times = times.slice();
+  renderMedModal();
+}
+
+function addTime() {
+  captureFormValues();
+  const existing = editingMed.schedule.times;
+  let newTime;
+  if (existing.length === 0) {
+    newTime = '08:00';
+  } else {
+    const last = existing[existing.length - 1];
+    const [h, m] = last.split(':').map(Number);
+    let baseMin = (h + 8) * 60 + m;
+    for (let tries = 0; tries < 24; tries++) {
+      const hh = String(Math.floor(baseMin / 60) % 24).padStart(2, '0');
+      const mm = String(baseMin % 60).padStart(2, '0');
+      const candidate = hh + ':' + mm;
+      if (!existing.includes(candidate)) { newTime = candidate; break; }
+      baseMin += 60;
+    }
+    if (!newTime) newTime = '12:00';
+  }
+  editingMed.schedule.times.push(newTime);
+  editingMed.schedule.times.sort();
+  renderMedModal();
+}
+
+function removeTime(i) {
+  captureFormValues();
+  editingMed.schedule.times.splice(i, 1);
+  renderMedModal();
+}
+
+function updateTime(i, val) { editingMed.schedule.times[i] = val; }
+
+function saveMedFromForm() {
+  captureFormValues();
+  if (!editingMed.name.trim()) { alert('Введите название лекарства'); return; }
+  if (editingMed.schedule.days.length === 0) { alert('Выберите хотя бы один день'); return; }
+  if (editingMed.schedule.times.length === 0) { alert('Добавьте хотя бы одно время'); return; }
+
+  const s = editingMed.schedule;
+
+  if (s.startDate && s.endDate && s.startDate > s.endDate) {
+    alert('Дата окончания курса должна быть позже даты начала');
+    return;
+  }
+  if (s.cycle) {
+    if (!s.cycle.onDays || s.cycle.onDays < 1) {
+      alert('В цикле должно быть минимум 1 день приёма');
+      return;
+    }
+    if (s.cycle.offDays == null || s.cycle.offDays < 0) {
+      alert('Перерыв не может быть отрицательным');
+      return;
+    }
+    if (!s.startDate) s.startDate = todayStr();
+    s.cycle.start = s.startDate;
+  }
+
+  s.times = [...new Set(s.times.filter(t => t))].sort();
+  s.days.sort((a,b) => a-b);
+
+  const pillsInput = document.getElementById('f-pills');
+  if (pillsInput) {
+    const raw = pillsInput.value.trim();
+    if (raw === '') {
+      editingMed.pillsLeft = null;
+      delete editingMed.pillsEmptyAfter;
+    } else {
+      const n = parseInt(raw, 10);
+      if (!isNaN(n) && n >= 0) {
+        editingMed.pillsLeft = n;
+        if (n > 0) {
+          delete editingMed.pillsEmptyAfter;
+        }
+      } else {
+        editingMed.pillsLeft = null;
+        delete editingMed.pillsEmptyAfter;
+      }
+    }
+  }
+
+  delete editingMed._showAllColors;
+
+  const idx = state.medications.findIndex(m => m.id === editingMed.id);
+  if (idx >= 0) state.medications[idx] = editingMed;
+  else state.medications.push(editingMed);
+  save();
+  closeModal();
+  render();
+}
+
+function deleteMed(id) {
+  if (!confirm('Удалить это лекарство? Все отметки приёма останутся в истории.')) return;
+  state.medications = state.medications.filter(m => m.id !== id);
+  save();
+  closeModal();
+  render();
+}
+
+// ============ NOTIFICATIONS ============
+function toggleNotifications() {
+  if (!('Notification' in window)) {
+    alert('Уведомления не поддерживаются этим браузером');
+    return;
+  }
+  const isEnabled = !!(state.settings.notifications && state.settings.notifications.enabled);
+  if (isEnabled) {
+    state.settings.notifications = { ...state.settings.notifications, enabled: false };
+    save();
+    render();
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    state.settings.notifications = {
+      enabled: true,
+      notifiedKeys: (state.settings.notifications && state.settings.notifications.notifiedKeys) || {}
+    };
+    save();
+    render();
+    checkUpcomingDoses();
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    alert('Уведомления запрещены в настройках браузера');
+    return;
+  }
+  Notification.requestPermission().then((result) => {
+    if (result === 'granted') {
+      state.settings.notifications = {
+        enabled: true,
+        notifiedKeys: (state.settings.notifications && state.settings.notifications.notifiedKeys) || {}
+      };
+      save();
+      render();
+      checkUpcomingDoses();
+    } else {
+      alert('Разрешение на уведомления не получено');
+    }
+  });
+}
+
+function checkUpcomingDoses() {
+  if (!state.settings.notifications || !state.settings.notifications.enabled) return;
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  const today = todayStr();
+  const doses = getDosesForDate(now);
+  const notified = state.settings.notifications.notifiedKeys || {};
+  let changed = false;
+
+  for (const dose of doses) {
+    if (dose.taken) continue;
+    const [h, m] = dose.time.split(':').map(Number);
+    const doseMin = h * 60 + m;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const diff = doseMin - nowMin;
+    if (diff >= -5 && diff <= 10) {
+      const notifKey = today + '|' + dose.key;
+      if (notified[notifKey]) continue;
+
+      const title = '💊 ' + dose.med.name;
+      const body = 'Пора принять' + (dose.med.dosage ? ' · ' + dose.med.dosage : '') + ' (' + dose.time + ')';
+
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, {
+              body, icon: 'icon.svg', badge: 'icon.svg',
+              tag: 'dose-' + notifKey,
+              data: { doseKey: dose.key, dateStr: today }
+            });
+          });
+        } else {
+          new Notification(title, { body, icon: 'icon.svg', tag: 'dose-' + notifKey });
+        }
+        notified[notifKey] = true;
+        changed = true;
+      } catch(e) {
+        console.error('Notification error:', e);
+      }
+    }
+  }
+
+  if (changed) {
+    state.settings.notifications.notifiedKeys = notified;
+    save();
+  }
+}
+
+setInterval(checkUpcomingDoses, 60000);
+
+// ============ IMPORT/EXPORT ============
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'medtracker-backup-' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function csvEscape(v) {
+  const s = String(v == null ? '' : v);
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function exportCSV() {
+  const rows = [['Дата','Время','Лекарство','Дозировка','Принято']];
+  const dates = new Set(Object.keys(state.intakes));
+  if (dates.size > 0) {
+    const sorted = [...dates].sort();
+    const first = new Date(sorted[0]);
+    const now = new Date();
+    const oneYearAgo = new Date(now); oneYearAgo.setDate(oneYearAgo.getDate() - 365);
+    const start = first < oneYearAgo ? oneYearAgo : first;
+    const d = new Date(start);
+    const end = new Date(); end.setHours(0,0,0,0);
+    while (d <= end) {
+      dates.add(fmt(d));
+      d.setDate(d.getDate() + 1);
+    }
+  }
+  const sortedDates = [...dates].sort();
+  for (const dateStr of sortedDates) {
+    const date = new Date(dateStr + 'T00:00:00');
+    const doses = getDosesForDate(date);
+    for (const dose of doses) {
+      rows.push([dateStr, dose.time, dose.med.name, dose.med.dosage || '', dose.taken ? 'Да' : 'Нет']);
+    }
+  }
+  const csv = rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'medtracker-' + todayStr() + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.medications) || typeof data.intakes !== 'object')
+        throw new Error('bad format');
+      state = { medications: data.medications, intakes: data.intakes, settings: data.settings || {} };
+      save();
+      applyTheme();
+      render();
+      alert('Импорт завершён успешно');
+    } catch(err) {
+      alert('Ошибка импорта: неверный формат файла');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function resetAll() {
+  if (!confirm('Удалить ВСЕ данные? Это нельзя отменить. Рекомендуем сначала сделать экспорт.')) return;
+  if (!confirm('Точно удалить? Последний шанс.')) return;
+  state = { medications: [], intakes: {}, settings: {} };
+  save();
+  applyTheme();
+  currentTab = 'today';
+  _cachedGreeting = null;
+  _cachedPeriod = null;
+  render(true);
+  showWelcomeIfNeeded();
+}
+
+// ============ MODAL SWIPE TO CLOSE ============
+let modalTouch = null;
+const modalEl = document.getElementById('modal');
+
+modalEl.addEventListener('touchstart', (e) => {
+  if (modalEl.scrollTop > 0) return;
+  modalTouch = { startY: e.touches[0].clientY, currentY: e.touches[0].clientY };
+}, { passive: true });
+
+modalEl.addEventListener('touchmove', (e) => {
+  if (!modalTouch) return;
+  if (modalEl.scrollTop > 0) { modalTouch = null; return; }
+  modalTouch.currentY = e.touches[0].clientY;
+  const dy = modalTouch.currentY - modalTouch.startY;
+  if (dy > 0) {
+    modalEl.classList.add('dragging');
+    modalEl.style.transform = 'translateY(' + dy + 'px)';
+  }
+}, { passive: true });
+
+modalEl.addEventListener('touchend', () => {
+  if (!modalTouch) return;
+  const dy = modalTouch.currentY - modalTouch.startY;
+  modalEl.classList.remove('dragging');
+  modalEl.style.transform = '';
+  if (dy > 80) closeModal();
+  modalTouch = null;
+});
+
+// ============ SWIPE BETWEEN TABS (с анимацией) ============
+let swipeState = null;
+
+document.addEventListener('touchstart', (e) => {
+  if (document.getElementById('modal').classList.contains('open')) return;
+  if (e.target.closest('input, textarea, select, #tabbar')) return;
+  if (e.touches.length !== 1) return;
+  swipeState = {
+    startX: e.touches[0].clientX,
+    startY: e.touches[0].clientY,
+    dx: 0, dy: 0,
+    horizontal: null,
+    active: false
+  };
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+  if (!swipeState) return;
+  if (e.touches.length !== 1) { swipeState = null; return; }
+  const dx = e.touches[0].clientX - swipeState.startX;
+  const dy = e.touches[0].clientY - swipeState.startY;
+  swipeState.dx = dx; swipeState.dy = dy;
+
+  if (swipeState.horizontal === null) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      swipeState.horizontal = true;
+    } else if (Math.abs(dy) > 12) {
+      swipeState = null;
+      return;
+    } else {
+      return;
+    }
+  }
+  if (swipeState.horizontal) {
+    swipeState.active = true;
+    const idx = TAB_ORDER.indexOf(currentTab);
+    let resistance = 1;
+    if (dx > 0 && idx === 0) resistance = 0.25;
+    if (dx < 0 && idx === TAB_ORDER.length - 1) resistance = 0.25;
+    const view = document.querySelector('#app .view');
+    if (view) {
+      view.style.transition = 'none';
+      view.style.transform = `translateX(${dx * resistance * 0.65}px)`;
+      view.style.opacity = String(1 - Math.min(Math.abs(dx * resistance) / 500, 0.35));
+    }
+  }
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+  if (!swipeState) return;
+  const st = swipeState;
+  swipeState = null;
+  if (!st.horizontal || !st.active) return;
+
+  const view = document.querySelector('#app .view');
+  const idx = TAB_ORDER.indexOf(currentTab);
+  const threshold = 70;
+  const dx = st.dx;
+  const targetIdx = dx < 0 ? idx + 1 : idx - 1;
+  const canGo = dx < 0 ? idx < TAB_ORDER.length - 1 : idx > 0;
+
+  if (Math.abs(dx) > threshold && canGo) {
+    const dir = dx < 0 ? -1 : 1;
+    if (view) {
+      view.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+      view.style.transform = `translateX(${dir * 100}%)`;
+      view.style.opacity = '0';
+    }
+    setTimeout(() => {
+      currentTab = TAB_ORDER[targetIdx];
+      render(false, dir < 0 ? 'left' : 'right');
+      window.scrollTo(0, 0);
+    }, 200);
+  } else {
+    if (view) {
+      view.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+      view.style.transform = '';
+      view.style.opacity = '';
+      setTimeout(() => { view.style.transition = ''; }, 250);
+    }
+  }
+}, { passive: true });
+
+// ============ INIT ============
+applyTheme();
+
+if (state.settings.selectedDate) {
+  const d = new Date(state.settings.selectedDate);
+  if (!isNaN(d.getTime())) {
+    const diff = Math.abs(Date.now() - d.getTime()) / 86400000;
+    if (diff <= 30) {
+      selectedDate = d;
+      calendarDate = new Date(d.getFullYear(), d.getMonth(), 1);
+    }
+  }
+}
+
+showWelcomeIfNeeded();
+render(true);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('welcome').classList.contains('hidden')) {
+    saveWelcomeName();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    updateThemeColor();
+    if (currentTab === 'today') render();
+    updateBadge();
+    checkUpcomingDoses();
+  }
+});
+
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if ((state.settings.theme || 'auto') === 'auto') updateThemeColor();
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Таблетки">
+<meta name="theme-color" content="#F2F2F7">
+<title>Таблетки</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+/* ============ THEMES ============ */
+:root {
+  --bg: #F2F2F7; --card: #FFFFFF; --text: #000000; --text-3: #8E8E93;
+  --separator: rgba(60,60,67,0.29);
+  --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
+  --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
+  --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
+  --theme-color: #F2F2F7;
+}
+:root[data-theme="light"] {
+  --bg: #F2F2F7; --card: #FFFFFF; --text: #000000; --text-3: #8E8E93;
+  --separator: rgba(60,60,67,0.29);
+  --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
+  --fill: rgba(120,120,128,0.12); --fill-2: rgba(120,120,128,0.2);
+  --tab-bg: rgba(249,249,249,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.04);
+  --theme-color: #F2F2F7;
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --text-3: #8E8E93;
+  --separator: rgba(84,84,88,0.65);
+  --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
+  --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
+  --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --theme-color: #000000;
+}
+:root[data-theme="pink"] {
+  --bg: #FFF0F5; --card: #FFFFFF; --text: #3D1E33; --text-3: #B087A0;
+  --separator: rgba(180,130,155,0.3);
+  --blue: #FF2D80; --green: #34C759; --red: #FF3B30; --orange: #FF9500;
+  --fill: rgba(255,45,128,0.1); --fill-2: rgba(255,45,128,0.18);
+  --tab-bg: rgba(255,240,245,0.94); --shadow: 0 1px 4px rgba(255,45,128,0.1);
+  --theme-color: #FFF0F5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --text-3: #8E8E93;
+    --separator: rgba(84,84,88,0.65);
+    --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A;
+    --fill: rgba(120,120,128,0.24); --fill-2: rgba(120,120,128,0.32);
+    --tab-bg: rgba(22,22,22,0.94); --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --theme-color: #000000;
+  }
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes checkPop {
+  0% { transform: scale(0) rotate(-30deg); }
+  60% { transform: scale(1.25) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes welcomeIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes floatPill {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+@keyframes greetingIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ BASE ============ */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 17px; line-height: 1.4;
+  overscroll-behavior-y: none;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+body { min-height: 100vh; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+#app {
+  max-width: 600px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 20px;
+  overflow-x: hidden;
+}
+.view { will-change: transform; }
+
+.calendar-grid, .dose-list, .settings-group, .med-card, .dose-item,
+.settings-row, .form-input, .chip, .day-num, #tabbar, #modal,
+.segment, .welcome-card, .welcome-input, .welcome-btn, .greeting-emoji-wrap,
+.color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
+.segment-btn, .color-grid-btn {
+  transition: background-color 0.3s ease, color 0.3s ease,
+              border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
+}
+
+/* ============ VIEWS ============ */
+.view.animate-in { animation: fadeIn 0.28s ease-out; }
+
+/* ============ NAV HEADER ============ */
+.nav-header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 0; }
+.nav-title { font-size: 17px; font-weight: 600; flex: 1; text-align: center; }
+.nav-left, .nav-right { min-width: 80px; display: flex; }
+.nav-right { justify-content: flex-end; }
+.nav-btn-text, .nav-btn-icon {
+  background: none; border: none; color: var(--blue);
+  font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px;
+}
+.nav-btn-icon { font-size: 30px; font-weight: 300; line-height: 1; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.nav-btn-icon:active { background: var(--fill); transform: scale(0.9); }
+
+/* ============ GREETING ============ */
+.greeting-hero { padding: 20px 4px 8px; }
+.view.animate-in .greeting-hero { animation: greetingIn 0.4s ease-out; }
+.greeting-line { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.greeting-emoji-wrap {
+  font-size: 28px; line-height: 1;
+  animation: floatPill 4s ease-in-out infinite;
+  display: inline-block;
+}
+.greeting-text { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.2; }
+.greeting-sub { font-size: 14px; color: var(--text-3); padding-left: 42px; text-transform: capitalize; }
+
+/* ============ TODAY ============ */
+.today-hero { padding: 16px 0 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.progress-ring { position: relative; width: 140px; height: 140px; }
+.view.animate-in .progress-ring { animation: slideUp 0.45s ease-out; }
+.progress-ring svg { width: 100%; height: 100%; }
+.progress-ring circle.progress { transition: stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1); }
+.progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
+.progress-label span { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
+
+/* ============ MONTH ============ */
+.month-switcher { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; }
+.month-title { font-size: 22px; font-weight: 700; }
+.month-btn { background: none; border: none; color: var(--blue); font-size: 28px; padding: 0 12px; cursor: pointer; font-family: inherit; transition: transform 0.15s; }
+.month-btn:active { transform: scale(0.85); }
+
+/* ============ CALENDAR ============ */
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 4px; }
+.weekdays > div { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; padding: 8px 0 6px; letter-spacing: 0.5px; }
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  background: var(--card); border-radius: 14px; padding: 8px 4px;
+  box-shadow: var(--shadow);
+}
+.view.animate-in .calendar-grid { animation: slideUp 0.35s ease-out; }
+.day {
+  aspect-ratio: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  border-radius: 10px; cursor: pointer; padding: 4px 2px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.day:not(.empty):active { transform: scale(0.92); }
+.day.empty { cursor: default; }
+.day-num {
+  font-size: 16px; font-weight: 500; color: var(--text);
+  width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+.day.today .day-num { color: white; background: var(--blue); font-weight: 600; }
+.day.selected:not(.today) { background: var(--fill); }
+.day.selected:not(.today) .day-num { color: var(--blue); font-weight: 600; }
+.dots { display: flex; gap: 2px; height: 5px; }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); }
+.view.animate-in .dot { animation: popIn 0.3s ease-out backwards; }
+.dot.done { background: var(--green); }
+.dot.missed { background: var(--red); }
+.day:nth-child(7n+1) .dot { animation-delay: 0ms; }
+.day:nth-child(7n+2) .dot { animation-delay: 15ms; }
+.day:nth-child(7n+3) .dot { animation-delay: 30ms; }
+.day:nth-child(7n+4) .dot { animation-delay: 45ms; }
+.day:nth-child(7n+5) .dot { animation-delay: 60ms; }
+.day:nth-child(7n+6) .dot { animation-delay: 75ms; }
+.day:nth-child(7n) .dot { animation-delay: 90ms; }
+
+/* ============ DAY DETAIL ============ */
+.day-detail { margin-top: 24px; }
+.section-header { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 4px 10px; }
+.day-progress { font-size: 15px; color: var(--text-3); padding: 0 4px 12px; }
+.dose-list { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.dose-item {
+  display: flex; align-items: center; padding: 14px 16px; gap: 12px;
+  cursor: pointer; border-bottom: 0.5px solid var(--separator);
+}
+.view.animate-in .dose-item { animation: slideUp 0.3s ease-out backwards; }
+.dose-item:nth-child(1) { animation-delay: 0ms; }
+.dose-item:nth-child(2) { animation-delay: 40ms; }
+.dose-item:nth-child(3) { animation-delay: 80ms; }
+.dose-item:nth-child(4) { animation-delay: 120ms; }
+.dose-item:nth-child(5) { animation-delay: 160ms; }
+.dose-item:nth-child(n+6) { animation-delay: 200ms; }
+.dose-item:last-child { border-bottom: none; }
+.dose-item:active { background: var(--fill); }
+.dose-item.done { opacity: 0.55; }
+.dose-color { width: 4px; height: 36px; border-radius: 2px; flex-shrink: 0; transition: opacity 0.25s; }
+.dose-info { flex: 1; min-width: 0; }
+.dose-name { font-size: 16px; font-weight: 500; margin-bottom: 2px; transition: text-decoration 0.2s; }
+.dose-item.done .dose-name { text-decoration: line-through; }
+.dose-time { font-size: 13px; color: var(--text-3); }
+.dose-check {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--separator);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 14px; flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.dose-item.done .dose-check { background: var(--green); border-color: var(--green); }
+.dose-item.just-toggled .dose-check { animation: checkPop 0.4s cubic-bezier(0.5,1.8,0.5,1); }
+
+.take-all-btn {
+  width: 100%; padding: 12px; margin-bottom: 12px;
+  background: var(--blue); color: white; border: none; border-radius: 12px;
+  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.take-all-btn:active { transform: scale(0.97); opacity: 0.88; }
+
+/* ============ MEDS ============ */
+.med-list { display: flex; flex-direction: column; gap: 10px; }
+.med-card {
+  display: flex; align-items: center; background: var(--card);
+  border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.view.animate-in .med-card { animation: slideUp 0.32s ease-out backwards; }
+.med-card:nth-child(1) { animation-delay: 0ms; }
+.med-card:nth-child(2) { animation-delay: 50ms; }
+.med-card:nth-child(3) { animation-delay: 100ms; }
+.med-card:nth-child(4) { animation-delay: 150ms; }
+.med-card:nth-child(5) { animation-delay: 200ms; }
+.med-card:nth-child(n+6) { animation-delay: 250ms; }
+.med-card:active { background: var(--fill); transform: scale(0.98); }
+.med-color-bar { width: 5px; align-self: stretch; }
+.med-content { flex: 1; padding: 14px 16px; min-width: 0; }
+.med-name { font-size: 16px; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.med-dosage { font-size: 13px; color: var(--text-3); margin-bottom: 2px; }
+.med-schedule { font-size: 12px; color: var(--text-3); }
+.med-pills { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.med-pills.low { color: var(--red); font-weight: 600; }
+.med-course { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+.med-course.cycle { color: var(--orange); }
+.med-course.ended { color: var(--text-3); opacity: 0.7; font-style: italic; }
+.med-chevron { padding-right: 14px; color: var(--text-3); font-size: 20px; font-weight: 300; }
+
+/* ============ EMPTY ============ */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 60px 20px; text-align: center; gap: 8px;
+}
+.view.animate-in .empty-state { animation: fadeIn 0.4s ease-out; }
+.empty-icon { font-size: 56px; margin-bottom: 8px; opacity: 0.6; animation: floatPill 3s ease-in-out infinite; }
+.empty-title { font-size: 17px; font-weight: 600; }
+.empty-sub { font-size: 14px; color: var(--text-3); max-width: 260px; }
+
+/* ============ SETTINGS ============ */
+.settings-section { margin-bottom: 24px; }
+.view.animate-in .settings-section { animation: slideUp 0.3s ease-out backwards; }
+.settings-section:nth-child(2) { animation-delay: 60ms; }
+.settings-section:nth-child(3) { animation-delay: 120ms; }
+.settings-section:nth-child(4) { animation-delay: 180ms; }
+.settings-section:nth-child(5) { animation-delay: 240ms; }
+.settings-group { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 14px 16px; background: none; border: none;
+  border-bottom: 0.5px solid var(--separator);
+  font-size: 16px; color: var(--text); font-family: inherit;
+  cursor: pointer; text-align: left; transition: background-color 0.15s;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row:active { background: var(--fill); }
+.settings-row.danger { color: var(--red); }
+.settings-row .check { color: var(--blue); font-weight: 600; }
+.chevron { color: var(--text-3); font-size: 20px; font-weight: 300; }
+.settings-value { color: var(--text-3); font-size: 15px; }
+.settings-footer { text-align: center; font-size: 13px; color: var(--text-3); padding: 8px 20px; line-height: 1.5; }
+
+.switch {
+  position: relative; width: 50px; height: 30px; flex-shrink: 0;
+  background: var(--fill-2); border-radius: 15px; cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.switch.on { background: var(--green); }
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 26px; height: 26px; background: white; border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.25s ease;
+}
+.switch.on::after { transform: translateX(20px); }
+
+/* ============ STATS ============ */
+.stats-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.stat-card {
+  flex: 1; background: var(--card); border-radius: 14px;
+  padding: 16px 12px; text-align: center; box-shadow: var(--shadow);
+}
+.stat-value { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1.1; }
+.stat-value.green { color: var(--green); }
+.stat-label { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.week-chart {
+  display: flex; gap: 6px; height: 130px;
+  padding: 12px 14px; background: var(--card);
+  border-radius: 14px; box-shadow: var(--shadow);
+  margin-bottom: 20px; align-items: stretch;
+}
+.week-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.week-bar-area { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.week-bar { width: 100%; border-radius: 4px; transition: height 0.4s ease-out; }
+.week-bar.full { background: var(--green); }
+.week-bar.partial { background: var(--green); opacity: 0.45; }
+.week-label { font-size: 10px; color: var(--text-3); font-weight: 500; }
+.week-label.today { color: var(--blue); font-weight: 700; }
+.per-med-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-bottom: 0.5px solid var(--separator);
+  font-size: 15px;
+}
+.per-med-row:last-child { border-bottom: none; }
+.per-med-pct { color: var(--text-3); font-weight: 600; }
+.per-med-pct.good { color: var(--green); }
+.per-med-pct.mid { color: var(--orange); }
+.per-med-pct.bad { color: var(--red); }
+
+/* ============ TAB BAR ============ */
+#tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; background: var(--tab-bg);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--separator);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 50; height: calc(50px + env(safe-area-inset-bottom));
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; background: none; border: none; color: var(--text-3);
+  font-size: 9.5px; font-weight: 500; padding: 4px 2px; position: relative;
+  font-family: inherit; cursor: pointer;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+.tab:active { transform: scale(0.92); }
+.tab.active { color: var(--blue); }
+.tab.active .tab-icon { animation: popIn 0.35s ease-out; }
+.tab-icon { width: 24px; height: 24px; }
+.tab-badge {
+  position: absolute; top: 2px; left: 50%; margin-left: 5px;
+  background: var(--red); color: white; font-size: 9px; font-weight: 600;
+  padding: 1px 5px; border-radius: 8px; min-width: 15px; text-align: center;
+  line-height: 1.4; animation: popIn 0.3s ease-out;
+}
+.tab-badge.hidden { display: none; }
+
+/* ============ MODAL ============ */
+#modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+#modal-backdrop.open { opacity: 1; pointer-events: auto; }
+#modal {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: var(--card); border-radius: 16px 16px 0 0;
+  max-height: calc(100vh - 40px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.3s;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+#modal.open { transform: translateY(0); }
+#modal.dragging { transition: none; }
+.modal-handle { width: 36px; height: 5px; background: var(--separator); border-radius: 3px; margin: 8px auto 4px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; border-bottom: 0.5px solid var(--separator); }
+.modal-title { font-size: 17px; font-weight: 600; }
+.modal-cancel, .modal-save { background: none; border: none; font-size: 17px; font-family: inherit; cursor: pointer; padding: 6px 4px; }
+.modal-cancel { color: var(--blue); }
+.modal-save { color: var(--blue); font-weight: 600; }
+.modal-body { padding: 16px; }
+.form-section { margin-bottom: 20px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.form-label-sm { font-size: 11px; margin-bottom: 4px; }
+.form-hint { font-size: 12px; color: var(--text-3); margin-top: 6px; line-height: 1.4; }
+.form-input {
+  width: 100%; padding: 12px 14px; font-size: 17px; font-family: inherit;
+  background: var(--fill); border: none; border-radius: 10px;
+  color: var(--text); outline: none;
+  transition: background-color 0.2s ease;
+}
+.form-input:focus { background: var(--fill-2); }
+.form-textarea { min-height: 70px; resize: vertical; }
+
+.color-picker { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid transparent; cursor: pointer; padding: 0;
+  transition: transform 0.2s, border-color 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.color-btn.selected { border-color: var(--text); transform: scale(1.08); }
+.color-btn:active { transform: scale(0.9); }
+.color-btn-more {
+  background: conic-gradient(from 0deg, #FF3B30, #FF9500, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30);
+  color: white; font-size: 18px; position: relative;
+}
+.color-btn-more::after {
+  content: '🎨'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));
+}
+
+.color-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  margin-top: 12px; padding: 12px;
+  background: var(--fill); border-radius: 12px;
+}
+.color-grid-btn {
+  aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent;
+  cursor: pointer; padding: 0;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.color-grid-btn.selected { border-color: var(--text); transform: scale(1.1); }
+.color-grid-btn:active { transform: scale(0.9); }
+.color-grid-btn-custom {
+  position: relative; overflow: hidden;
+  background: conic-gradient(from 0deg, #FF3B30, #FF9500, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30);
+}
+.color-grid-btn-custom input {
+  position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer;
+}
+
+.day-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.chip { flex: 1; min-width: 40px; padding: 10px 6px; border-radius: 10px; border: none; background: var(--fill); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 0.2s, color 0.2s, transform 0.15s; }
+.chip:active { transform: scale(0.92); }
+.chip.active { background: var(--blue); color: white; }
+.link-btn { background: none; border: none; color: var(--blue); font-size: 14px; font-family: inherit; cursor: pointer; padding: 4px 0; }
+
+.preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.preset-btn {
+  padding: 8px 12px; border-radius: 10px; border: none;
+  background: var(--fill); color: var(--text); font-family: inherit;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.preset-btn:active { transform: scale(0.94); background: var(--fill-2); }
+
+.time-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.time-row { display: flex; gap: 8px; }
+.time-input { flex: 1; }
+.time-remove { width: 44px; background: var(--fill); border: none; border-radius: 10px; color: var(--red); font-size: 22px; cursor: pointer; font-family: inherit; transition: background-color 0.2s, transform 0.15s; }
+.time-remove:active { transform: scale(0.9); }
+
 /* Period / cycle form */
 .segment-row {
   display: flex; background: var(--fill); border-radius: 10px;
