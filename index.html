@@ -110,7 +110,8 @@ body.settings-open #tabbar { display: none; }
 .settings-row, .form-input, .chip, .day-num, #tabbar, #modal,
 .segment, .welcome-card, .welcome-input, .welcome-btn, .greeting-emoji-wrap,
 .color-btn, .dose-check, .tab, .nav-btn-icon, .stat-card, .take-all-btn,
-.segment-btn, .color-grid-btn, .stats-banner, .med-pills-add {
+.segment-btn, .color-grid-btn, .stats-banner, .med-pills-add,
+.prn-card, .prn-btn, .diary-card, .diary-add, .mood-btn, .notice-item {
   transition: background-color 0.3s ease, color 0.3s ease,
               border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
 }
@@ -150,7 +151,6 @@ body.settings-open #tabbar { display: none; }
 .progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
 .progress-label span { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
 
-/* Stats banner on Today */
 .stats-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   width: 100%; padding: 12px 16px; margin-bottom: 12px;
@@ -161,6 +161,16 @@ body.settings-open #tabbar { display: none; }
 }
 .stats-banner:active { transform: scale(0.98); background: var(--fill); }
 .stats-banner-arrow { color: var(--text-3); font-size: 18px; flex-shrink: 0; }
+
+/* Notices */
+.notice-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.notice-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; background: var(--card);
+  border-radius: 12px; box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 500; color: var(--text);
+}
+.notice-icon { font-size: 18px; flex-shrink: 0; }
 
 /* ============ MONTH ============ */
 .month-switcher { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; }
@@ -196,6 +206,7 @@ body.settings-open #tabbar { display: none; }
 .day.selected:not(.today) .day-num { color: var(--blue); font-weight: 600; }
 .dots { display: flex; gap: 2px; height: 5px; }
 .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fill-2); }
+.dot.prn { background: var(--blue); }
 .view.animate-in .dot { animation: popIn 0.3s ease-out backwards; }
 .dot.done { background: var(--green); }
 .dot.missed { background: var(--red); }
@@ -249,6 +260,70 @@ body.settings-open #tabbar { display: none; }
 }
 .take-all-btn:active { transform: scale(0.97); opacity: 0.88; }
 
+/* PRN */
+.prn-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.prn-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+  padding: 12px 14px 12px 0;
+}
+.prn-color { width: 4px; align-self: stretch; border-radius: 0 2px 2px 0; flex-shrink: 0; }
+.prn-info { flex: 1; min-width: 0; padding-left: 12px; }
+.prn-name { font-size: 16px; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prn-meta { font-size: 12px; color: var(--text-3); line-height: 1.35; }
+.prn-entries { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.prn-entry {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 6px 3px 8px; background: var(--fill);
+  border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text);
+}
+.prn-entry-del { background: none; border: none; color: var(--text-3); font-size: 14px; line-height: 1; padding: 0 2px; cursor: pointer; }
+.prn-entry-del:active { color: var(--red); }
+.prn-btn {
+  padding: 8px 12px; border-radius: 10px; border: none;
+  background: var(--blue); color: white; font-family: inherit;
+  font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  transition: transform 0.15s, opacity 0.2s;
+}
+.prn-btn:active { transform: scale(0.94); opacity: 0.9; }
+.prn-nopills { font-size: 12px; font-weight: 600; color: var(--red); flex-shrink: 0; }
+
+/* Diary */
+.diary-add {
+  width: 100%; padding: 14px; background: var(--card); border: none;
+  border-radius: 14px; box-shadow: var(--shadow);
+  color: var(--blue); font-family: inherit; font-size: 15px;
+  font-weight: 500; cursor: pointer; text-align: center;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.diary-add:active { background: var(--fill); transform: scale(0.98); }
+.diary-card {
+  background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+  padding: 14px 16px; cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.diary-card:active { background: var(--fill); transform: scale(0.99); }
+.diary-card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px;
+}
+.diary-edit { color: var(--blue); text-transform: none; font-weight: 500; font-size: 13px; letter-spacing: 0; }
+.diary-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.diary-chip { padding: 4px 8px; background: var(--fill); border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
+.diary-note { font-size: 14px; color: var(--text); line-height: 1.4; white-space: pre-wrap; }
+.mood-picker { display: flex; gap: 8px; justify-content: space-between; }
+.mood-btn {
+  flex: 1; aspect-ratio: 1; border-radius: 12px;
+  border: 2px solid transparent; background: var(--fill);
+  font-size: 24px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; transition: transform 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.mood-btn:active { transform: scale(0.92); }
+.mood-btn.active { border-color: var(--blue); background: var(--fill-2); }
+
 /* ============ MEDS ============ */
 .med-list { display: flex; flex-direction: column; gap: 10px; }
 .med-card {
@@ -291,7 +366,6 @@ body.settings-open #tabbar { display: none; }
 .med-expiry.soon { color: var(--orange); font-weight: 500; }
 .med-chevron { padding-right: 14px; color: var(--text-3); font-size: 20px; font-weight: 300; }
 
-/* Archive section */
 .archive-header {
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; background: none; border: none; font-family: inherit;
@@ -653,7 +727,7 @@ body.settings-open #tabbar { display: none; }
 <script>
 // ============ STATE ============
 const STORAGE_KEY = 'medtracker_v1';
-let state = { medications: [], intakes: {}, settings: {} };
+let state = { medications: [], intakes: {}, prnIntakes: {}, diary: {}, settings: {} };
 let currentTab = 'today';
 let historyView = 'calendar';
 let prevTab = 'today';
@@ -677,13 +751,20 @@ const EXTENDED_COLORS = [
 ].filter(c => !COLORS.includes(c));
 const TAB_ORDER = ['today','history','meds'];
 const MEAL_LABELS = { none: '', empty: 'Натощак', before: 'До еды', with: 'С едой', after: 'После еды' };
+const MOOD_EMOJIS = ['😞','😐','🙂','😊','🤩'];
 
 // ============ STORAGE ============
 try {
   const s = localStorage.getItem(STORAGE_KEY);
   if (s) {
     const parsed = JSON.parse(s);
-    state = { medications: parsed.medications || [], intakes: parsed.intakes || {}, settings: parsed.settings || {} };
+    state = {
+      medications: parsed.medications || [],
+      intakes: parsed.intakes || {},
+      prnIntakes: parsed.prnIntakes || {},
+      diary: parsed.diary || {},
+      settings: parsed.settings || {}
+    };
   }
 } catch(e) { console.error(e); }
 
@@ -725,6 +806,17 @@ function pluralDays(n) {
   if (mod10 === 1 && mod100 !== 11) return 'день';
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
   return 'дней';
+}
+function pluralPrn(n) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'приём';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'приёма';
+  return 'приёмов';
+}
+function formatInterval(h) {
+  if (h == null) return '';
+  if (h < 1) return Math.round(h * 60) + ' мин';
+  return (Math.round(h * 10) / 10) + ' ч';
 }
 
 // ============ GREETINGS ============
@@ -823,6 +915,7 @@ function setTheme(theme) {
 
 // ============ SCHEDULE LOGIC ============
 function isMedActiveOnDate(med, date) {
+  if (med.prn) return false;
   const s = med.schedule;
   const dateStr = fmt(date);
 
@@ -853,15 +946,15 @@ function isMedActiveOnDate(med, date) {
 
 function getArchivedReason(med) {
   const today = todayStr();
-  if (med.schedule && med.schedule.endDate && today > med.schedule.endDate) {
-    return 'Курс завершён ' + formatShortDate(med.schedule.endDate);
-  }
   if (med.pillsLeft != null && med.pillsLeft <= 0) {
     if (med.pillsEmptyAfter) {
       if (today > med.pillsEmptyAfter) return 'Таблетки кончились ' + formatShortDate(med.pillsEmptyAfter);
     } else {
       return 'Таблетки кончились';
     }
+  }
+  if (!med.prn && med.schedule && med.schedule.endDate && today > med.schedule.endDate) {
+    return 'Курс завершён ' + formatShortDate(med.schedule.endDate);
   }
   return null;
 }
@@ -894,6 +987,22 @@ function getDosesForDate(date) {
     }
   }
   return result.sort((a,b) => a.time.localeCompare(b.time));
+}
+
+function getPrnIntakesForDate(dateStr) {
+  const arr = (state.prnIntakes && state.prnIntakes[dateStr]) || [];
+  return arr.slice().sort((a,b) => a.time.localeCompare(b.time));
+}
+
+function getLastPrnIntake(medId) {
+  let last = null;
+  for (const dateStr in state.prnIntakes) {
+    const arr = state.prnIntakes[dateStr] || [];
+    for (const e of arr) {
+      if (e.medId === medId && (!last || e.ts > last.ts)) last = e;
+    }
+  }
+  return last;
 }
 
 function adjustPills(medId, delta, dateStr) {
@@ -980,6 +1089,79 @@ function takeAllPending(dateStr) {
         if (snap.prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
         else med.pillsEmptyAfter = snap.prevEmptyAfter;
       }
+    }
+    save();
+    render();
+  });
+}
+
+// PRN actions
+function takePrnNow(medId) {
+  const med = state.medications.find(m => m.id === medId);
+  if (!med) return;
+  if (med.pillsLeft != null && med.pillsLeft <= 0) { alert('Нет таблеток'); return; }
+  if (med.prnInterval) {
+    const last = getLastPrnIntake(medId);
+    if (last) {
+      const elapsedMin = (Date.now() - last.ts) / 60000;
+      const minMin = med.prnInterval * 60;
+      if (elapsedMin < minMin) {
+        const rem = Math.ceil(minMin - elapsedMin);
+        const hh = Math.floor(rem / 60), mm = rem % 60;
+        const remText = (hh > 0 ? hh + ' ч ' : '') + mm + ' мин';
+        if (!confirm('С прошлого приёма прошло меньше ' + formatInterval(med.prnInterval) + '. До следующего можно подождать ещё ' + remText + '.\n\nВсё равно отметить приём?')) return;
+      }
+    }
+  }
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const dateStr = todayStr();
+  const entry = { id: uid(), medId, time, ts: now.getTime() };
+  if (!state.prnIntakes[dateStr]) state.prnIntakes[dateStr] = [];
+  state.prnIntakes[dateStr].push(entry);
+  const prevPills = med.pillsLeft;
+  const prevEmptyAfter = med.pillsEmptyAfter;
+  adjustPills(medId, -1, dateStr);
+  save();
+  render();
+  showToast('Принято: ' + med.name, () => {
+    const arr = state.prnIntakes[dateStr] || [];
+    const i = arr.findIndex(e => e.id === entry.id);
+    if (i >= 0) {
+      arr.splice(i, 1);
+      if (arr.length === 0) delete state.prnIntakes[dateStr];
+    }
+    if (med) {
+      med.pillsLeft = prevPills;
+      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
+      else med.pillsEmptyAfter = prevEmptyAfter;
+    }
+    save();
+    render();
+  });
+}
+
+function removePrnIntake(dateStr, entryId) {
+  const arr = state.prnIntakes[dateStr];
+  if (!arr) return;
+  const idx = arr.findIndex(e => e.id === entryId);
+  if (idx < 0) return;
+  const entry = arr[idx];
+  const med = state.medications.find(m => m.id === entry.medId);
+  const prevPills = med ? med.pillsLeft : null;
+  const prevEmptyAfter = med ? med.pillsEmptyAfter : undefined;
+  arr.splice(idx, 1);
+  if (arr.length === 0) delete state.prnIntakes[dateStr];
+  adjustPills(entry.medId, +1, dateStr);
+  save();
+  render();
+  showToast('Удалено', () => {
+    if (!state.prnIntakes[dateStr]) state.prnIntakes[dateStr] = [];
+    state.prnIntakes[dateStr].push(entry);
+    if (med) {
+      med.pillsLeft = prevPills;
+      if (prevEmptyAfter === undefined) delete med.pillsEmptyAfter;
+      else med.pillsEmptyAfter = prevEmptyAfter;
     }
     save();
     render();
@@ -1146,6 +1328,48 @@ function renderStatsBanner() {
   '</button>';
 }
 
+function renderCourseNotices() {
+  const today = todayStr();
+  const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+  const notices = [];
+  for (const med of state.medications) {
+    if (med.prn || isMedArchived(med)) continue;
+    const s = med.schedule || {};
+    if (s.endDate) {
+      const end = new Date(s.endDate + 'T00:00:00');
+      const diff = Math.round((end - todayDate) / 86400000);
+      if (diff >= 0 && diff <= 3) {
+        const text = diff === 0
+          ? 'Курс «' + med.name + '» заканчивается сегодня'
+          : 'Курс «' + med.name + '» заканчивается через ' + diff + ' ' + pluralDays(diff);
+        notices.push({ icon: '⏳', text });
+      }
+    }
+    if (s.cycle && s.cycle.onDays > 0 && s.cycle.offDays > 0) {
+      const cycStart = s.cycle.start || s.startDate || today;
+      const startMs = new Date(cycStart + 'T00:00:00').getTime();
+      const todayMs = new Date(today + 'T00:00:00').getTime();
+      const dayIndex = Math.floor((todayMs - startMs) / 86400000);
+      if (dayIndex >= 0) {
+        const cycleLen = s.cycle.onDays + s.cycle.offDays;
+        const pos = dayIndex % cycleLen;
+        if (pos === s.cycle.onDays - 1) {
+          notices.push({ icon: '🔄', text: 'Завтра перерыв: «' + med.name + '» (' + s.cycle.offDays + ' ' + pluralDays(s.cycle.offDays) + ')' });
+        } else if (pos === cycleLen - 1) {
+          notices.push({ icon: '🔄', text: 'Завтра возобновляем: «' + med.name + '»' });
+        }
+      }
+    }
+  }
+  if (notices.length === 0) return '';
+  let html = '<div class="notice-list">';
+  for (const n of notices) {
+    html += '<div class="notice-item"><span class="notice-icon">' + n.icon + '</span><span>' + escapeHtml(n.text) + '</span></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
 function renderToday() {
   const doses = getDosesForDate(new Date());
   const taken = doses.filter(d => d.taken).length;
@@ -1169,7 +1393,9 @@ function renderToday() {
     '</div>';
   }
 
-  const banner = state.medications.length > 0 ? renderStatsBanner() : '';
+  const hasScheduled = state.medications.some(m => !m.prn);
+  const banner = hasScheduled ? renderStatsBanner() : '';
+  const notices = renderCourseNotices();
 
   return '<div class="view">' +
     '<div class="nav-header">' +
@@ -1186,7 +1412,8 @@ function renderToday() {
     '</div>' +
     '<div class="today-hero">' + hero + '</div>' +
     banner +
-    renderDayDoses(new Date()) +
+    notices +
+    renderDayContent(new Date()) +
   '</div>';
 }
 
@@ -1232,13 +1459,19 @@ function renderCalendarContent() {
     const isToday = dateStr === today;
     const isSelected = dateStr === sel;
     let dotsHtml = '';
-    const maxDots = Math.min(doses.length, 4);
-    for (let i = 0; i < maxDots; i++) {
+    let dotCount = 0;
+    const maxScheduled = Math.min(doses.length, 4);
+    for (let i = 0; i < maxScheduled; i++) {
       const dose = doses[i];
       let cls = '';
       if (dose.taken) cls = 'done';
       else if (status === 'missed' || status === 'partial') cls = 'missed';
-      dotsHtml += '<div class="dot ' + cls + '" style="animation-delay:' + (i * 40) + 'ms"></div>';
+      dotsHtml += '<div class="dot ' + cls + '" style="animation-delay:' + (dotCount * 40) + 'ms"></div>';
+      dotCount++;
+    }
+    const prnCount = getPrnIntakesForDate(dateStr).length;
+    if (prnCount > 0 && dotCount < 5) {
+      dotsHtml += '<div class="dot prn" style="animation-delay:' + (dotCount * 40) + 'ms"></div>';
     }
     daysHtml += '<div class="day ' + (isToday?'today ':'') + (isSelected?'selected':'') + '" onclick="selectDay(\'' + dateStr + '\')">' +
       '<div class="day-num">' + d + '</div>' +
@@ -1259,16 +1492,14 @@ function renderCalendarContent() {
     '<div class="calendar-grid">' + daysHtml + '</div>' +
     (hasMeds ? '<div class="day-detail">' +
       '<div class="section-header">' + formatDateHuman(selectedDate) + '</div>' +
-      renderDayDoses(selectedDate) +
+      renderDayContent(selectedDate) +
     '</div>' : '<div class="empty-state"><div class="empty-icon">💊</div><div class="empty-title">Добро пожаловать!</div><div class="empty-sub">Добавьте первое лекарство в разделе «Лекарства»</div></div>');
 }
 
-function renderDayDoses(date) {
+function renderScheduledDoses(date) {
   const doses = getDosesForDate(date);
   const dateStr = fmt(date);
-  if (doses.length === 0) {
-    return '<div class="empty-state" style="padding:30px 20px"><div class="empty-icon">—</div><div class="empty-sub">Нет приёмов на этот день</div></div>';
-  }
+  if (doses.length === 0) return '';
   const taken = doses.filter(d => d.taken).length;
   const pending = doses.length - taken;
   let html = '<div class="day-progress">Выпито ' + taken + ' из ' + doses.length + '</div>';
@@ -1291,6 +1522,145 @@ function renderDayDoses(date) {
     '</div>';
   }
   html += '</div>';
+  return html;
+}
+
+function renderPrnSection(date) {
+  const dateStr = fmt(date);
+  const isToday = dateStr === todayStr();
+  const entries = getPrnIntakesForDate(dateStr)
+    .map(e => ({ ...e, med: state.medications.find(m => m.id === e.medId) }))
+    .filter(e => e.med);
+
+  const activePrn = isToday
+    ? state.medications.filter(m => m.prn && !isMedArchived(m))
+    : [];
+
+  if (entries.length === 0 && activePrn.length === 0) return '';
+
+  let html = '<div class="section-header" style="margin-top:24px">По потребности</div>';
+
+  if (isToday && activePrn.length > 0) {
+    html += '<div class="prn-list">';
+    for (const med of activePrn) {
+      const medEntries = entries.filter(e => e.medId === med.id);
+      const last = getLastPrnIntake(med.id);
+      let lastText = 'Ещё не принимали';
+      if (last) {
+        const d = new Date(last.ts);
+        const dayStr = fmt(d);
+        const isSameDay = dayStr === todayStr();
+        const dateLabel = isSameDay ? 'сегодня' : formatShortDate(dayStr);
+        lastText = 'Последний раз: ' + last.time + ' (' + dateLabel + ')';
+        if (med.prnInterval) {
+          const nextTs = last.ts + med.prnInterval * 3600000;
+          if (nextTs > Date.now()) {
+            const diffMin = Math.ceil((nextTs - Date.now()) / 60000);
+            const hh = Math.floor(diffMin / 60), mm = diffMin % 60;
+            lastText += ' · можно через ' + (hh > 0 ? hh + ' ч ' : '') + mm + ' мин';
+          }
+        }
+      }
+      const meal = MEAL_LABELS[med.meal || 'none'] || '';
+      const meta = [med.dosage, meal].filter(Boolean).join(' · ');
+      const canTake = med.pillsLeft == null || med.pillsLeft > 0;
+
+      let chips = '';
+      if (medEntries.length) {
+        chips = '<div class="prn-entries">' + medEntries.map(en =>
+          '<span class="prn-entry">' + en.time +
+            '<button class="prn-entry-del" onclick="event.stopPropagation(); removePrnIntake(\'' + dateStr + '\',\'' + en.id + '\')">×</button>' +
+          '</span>'
+        ).join('') + '</div>';
+      }
+
+      let btnHtml;
+      if (!canTake) {
+        btnHtml = '<div class="prn-nopills">Нет таблеток</div>';
+      } else {
+        btnHtml = '<button class="prn-btn" onclick="takePrnNow(\'' + med.id + '\')">Принять</button>';
+      }
+
+      html += '<div class="prn-card">' +
+        '<div class="prn-color" style="background:' + med.color + '"></div>' +
+        '<div class="prn-info">' +
+          '<div class="prn-name">' + escapeHtml(med.name) + '</div>' +
+          (meta ? '<div class="prn-meta">' + escapeHtml(meta) + '</div>' : '') +
+          '<div class="prn-meta">' + escapeHtml(lastText) + '</div>' +
+          chips +
+        '</div>' +
+        btnHtml +
+      '</div>';
+    }
+    html += '</div>';
+  }
+
+  // Entries for today from archived/deleted meds, or entries for past dates
+  const shownIds = new Set(isToday ? activePrn.map(m => m.id) : []);
+  const otherEntries = entries.filter(e => !shownIds.has(e.medId));
+  if (otherEntries.length > 0) {
+    const byMed = {};
+    for (const e of otherEntries) {
+      if (!byMed[e.medId]) byMed[e.medId] = [];
+      byMed[e.medId].push(e);
+    }
+    html += '<div class="prn-list">';
+    for (const medId in byMed) {
+      const med = state.medications.find(m => m.id === medId);
+      if (!med) continue;
+      const list = byMed[medId].sort((a,b) => a.time.localeCompare(b.time));
+      html += '<div class="prn-card">' +
+        '<div class="prn-color" style="background:' + med.color + '"></div>' +
+        '<div class="prn-info">' +
+          '<div class="prn-name">' + escapeHtml(med.name) + '</div>' +
+          '<div class="prn-entries">' + list.map(en =>
+            '<span class="prn-entry">' + en.time +
+              '<button class="prn-entry-del" onclick="removePrnIntake(\'' + dateStr + '\',\'' + en.id + '\')">×</button>' +
+            '</span>'
+          ).join('') + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function renderDiarySection(date) {
+  const dateStr = fmt(date);
+  const entry = state.diary && state.diary[dateStr];
+  let html = '<div class="section-header" style="margin-top:24px">Дневник</div>';
+  if (!entry || Object.keys(entry).length === 0) {
+    html += '<button class="diary-add" onclick="openDiaryModal(\'' + dateStr + '\')">+ Записать самочувствие</button>';
+    return html;
+  }
+  const parts = [];
+  if (entry.mood) parts.push('<span class="diary-chip">' + MOOD_EMOJIS[entry.mood-1] + '</span>');
+  if (entry.systolic && entry.diastolic) parts.push('<span class="diary-chip">АД ' + entry.systolic + '/' + entry.diastolic + '</span>');
+  else if (entry.systolic) parts.push('<span class="diary-chip">АД ' + entry.systolic + '</span>');
+  if (entry.pulse) parts.push('<span class="diary-chip">Пульс ' + entry.pulse + '</span>');
+  if (entry.temp) parts.push('<span class="diary-chip">t° ' + entry.temp + '</span>');
+
+  html += '<div class="diary-card" onclick="openDiaryModal(\'' + dateStr + '\')">' +
+    '<div class="diary-card-head"><span>Запись за ' + (dateStr === todayStr() ? 'сегодня' : formatShortDate(dateStr)) + '</span><span class="diary-edit">Изменить</span></div>' +
+    (parts.length ? '<div class="diary-metrics">' + parts.join('') + '</div>' : '') +
+    (entry.note ? '<div class="diary-note">' + escapeHtml(entry.note) + '</div>' : '') +
+  '</div>';
+  return html;
+}
+
+function renderDayContent(date) {
+  const scheduled = renderScheduledDoses(date);
+  const prn = renderPrnSection(date);
+  const diary = renderDiarySection(date);
+  let html = '';
+  if (scheduled || prn) {
+    html += scheduled + prn;
+  } else {
+    html += '<div class="empty-state" style="padding:24px 20px"><div class="empty-sub">Нет приёмов на этот день</div></div>';
+  }
+  html += diary;
   return html;
 }
 
@@ -1351,6 +1721,7 @@ function computeStats() {
 
   const perMed = [];
   for (const med of state.medications) {
+    if (med.prn) continue;
     let total = 0, taken = 0;
     for (let i = 0; i < 30; i++) {
       const d = new Date(today); d.setDate(d.getDate() - i);
@@ -1407,6 +1778,60 @@ function renderWeekChart() {
   return '<div class="week-chart">' + cols + '</div>';
 }
 
+function renderPrnStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rows = [];
+  for (const med of state.medications) {
+    if (!med.prn) continue;
+    let count = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      const ds = fmt(d);
+      const arr = state.prnIntakes[ds] || [];
+      count += arr.filter(e => e.medId === med.id).length;
+    }
+    if (count > 0) rows.push({ med, count });
+  }
+  if (rows.length === 0) return '';
+  let html = '<div class="section-header" style="margin-top:20px">По потребности (30 дней)</div><div class="settings-group">';
+  for (const r of rows) {
+    html += '<div class="per-med-row">' +
+      '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + r.med.color + ';margin-right:8px"></span>' + escapeHtml(r.med.name) + '</span>' +
+      '<span class="per-med-pct">' + r.count + ' ' + pluralPrn(r.count) + '</span>' +
+    '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderDiaryStats() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rows = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = fmt(d);
+    const entry = state.diary && state.diary[ds];
+    if (entry && Object.keys(entry).length) rows.push({ ds, entry });
+  }
+  if (rows.length === 0) return '';
+  let html = '<div class="section-header" style="margin-top:20px">Дневник (7 дней)</div><div class="settings-group">';
+  for (const { ds, entry } of rows) {
+    const parts = [];
+    if (entry.mood) parts.push(MOOD_EMOJIS[entry.mood-1]);
+    if (entry.systolic && entry.diastolic) parts.push(entry.systolic + '/' + entry.diastolic);
+    if (entry.pulse) parts.push('♥ ' + entry.pulse);
+    if (entry.temp) parts.push(entry.temp + '°');
+    const left = formatShortDate(ds) + (parts.length ? ' · ' + parts.join(' · ') : '');
+    const right = entry.note ? (entry.note.length > 22 ? entry.note.slice(0, 22) + '…' : entry.note) : '';
+    html += '<button class="settings-row" onclick="openDiaryModal(\'' + ds + '\')" style="font-size:14px">' +
+      '<span>' + escapeHtml(left) + '</span>' +
+      '<span class="settings-value" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(right) + '</span>' +
+    '</button>';
+  }
+  html += '</div>';
+  return html;
+}
+
 function renderStatsContent() {
   if (state.medications.length === 0) {
     return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Пока нет данных</div><div class="empty-sub">Добавьте лекарства и отмечайте приёмы</div></div>';
@@ -1443,6 +1868,9 @@ function renderStatsContent() {
     html += '</div>';
   }
 
+  html += renderPrnStats();
+  html += renderDiaryStats();
+
   return html;
 }
 
@@ -1460,8 +1888,12 @@ function renderMedCard(med, isArchived) {
   if (mealLabel) dosageParts.push(mealLabel);
   const dosageLine = dosageParts.join(' · ');
 
+  const scheduleLine = med.prn
+    ? ('По потребности' + (med.prnInterval ? ' · не чаще 1 раза в ' + formatInterval(med.prnInterval) : ''))
+    : (daysStr + ' · ' + timesStr);
+
   let courseHtml = '';
-  if (!isArchived) {
+  if (!isArchived && !med.prn) {
     const s = med.schedule;
     const parts = [];
     if (s.startDate && s.endDate) parts.push('Курс: ' + formatShortDate(s.startDate) + ' – ' + formatShortDate(s.endDate));
@@ -1494,7 +1926,7 @@ function renderMedCard(med, isArchived) {
     '<div class="med-content">' +
       '<div class="med-name">' + escapeHtml(med.name) + '</div>' +
       (dosageLine ? '<div class="med-dosage">' + dosageLine + '</div>' : '') +
-      '<div class="med-schedule">' + daysStr + ' · ' + timesStr + '</div>' +
+      '<div class="med-schedule">' + scheduleLine + '</div>' +
       courseHtml +
       pillsHtml +
       expHtml +
@@ -1655,13 +2087,13 @@ function openStatsFromToday() {
 function openSettings() {
   prevTab = currentTab;
   currentTab = 'settings';
-  render(false, 'left');
+  render(true);
   window.scrollTo(0, 0);
 }
 
 function closeSettings() {
   currentTab = prevTab || 'today';
-  render(false, 'right');
+  render(true);
   window.scrollTo(0, 0);
 }
 
@@ -1694,6 +2126,7 @@ function selectDay(dateStr) {
 
 // ============ MODAL ============
 let editingMed = null;
+let _diaryMood = null;
 
 function openModal() {
   document.getElementById('modal-backdrop').classList.add('open');
@@ -1710,6 +2143,7 @@ function closeModal() {
   document.body.style.overflow = '';
   editingMed = null;
   modalTouch = null;
+  _diaryMood = null;
 }
 
 function openNameModal() {
@@ -1791,10 +2225,12 @@ function openMedModal(medId) {
     if (editingMed.pillsLeft === undefined) editingMed.pillsLeft = null;
     if (editingMed.meal === undefined) editingMed.meal = 'none';
     if (editingMed.expiry === undefined) editingMed.expiry = null;
+    if (editingMed.prn === undefined) editingMed.prn = false;
+    if (editingMed.prnInterval === undefined) editingMed.prnInterval = null;
   } else {
     editingMed = {
       id: uid(), name: '', dosage: '', color: COLORS[0], note: '', pillsLeft: null,
-      meal: 'none', expiry: null,
+      meal: 'none', expiry: null, prn: false, prnInterval: null,
       schedule: {
         days: [0,1,2,3,4,5,6], times: ['08:00'],
         startDate: null, endDate: null, cycle: null
@@ -1809,6 +2245,7 @@ function renderMedModal() {
   const med = editingMed;
   const isEdit = state.medications.some(m => m.id === med.id);
   const s = med.schedule;
+  const isPrn = !!med.prn;
 
   const daysChips = WEEKDAYS.map((d, i) =>
     '<button class="chip ' + (s.days.includes(i)?'active':'') + '" onclick="toggleDay(' + i + ')">' + d + '</button>'
@@ -1849,55 +2286,94 @@ function renderMedModal() {
     return '<button class="preset-btn ' + ((med.meal || 'none')===m?'active':'') + '" onclick="setMeal(\'' + m + '\')">' + label + '</button>';
   }).join('');
 
-  const isCourse = !!(s.startDate || s.endDate);
-  const isCycle = !!s.cycle;
-
-  let periodHtml =
+  const typeHtml =
     '<div class="form-section">' +
-      '<label class="form-label">Период приёма</label>' +
+      '<label class="form-label">Тип приёма</label>' +
       '<div class="segment-row">' +
-        '<button class="segment-btn ' + (!isCourse?'active':'') + '" onclick="setMedPeriodType(\'forever\')">Постоянно</button>' +
-        '<button class="segment-btn ' + (isCourse?'active':'') + '" onclick="setMedPeriodType(\'course\')">Курсом</button>' +
-      '</div>';
-
-  if (isCourse) {
-    periodHtml +=
-      '<div class="form-row-2">' +
-        '<div>' +
-          '<label class="form-label form-label-sm">Начало</label>' +
-          '<input class="form-input" type="date" id="f-start-date" value="' + (s.startDate || '') + '" onchange="captureFormValues()">' +
-        '</div>' +
-        '<div>' +
-          '<label class="form-label form-label-sm">Конец (необяз.)</label>' +
-          '<input class="form-input" type="date" id="f-end-date" value="' + (s.endDate || '') + '" onchange="captureFormValues()">' +
-        '</div>' +
+        '<button class="segment-btn ' + (!isPrn?'active':'') + '" onclick="setMedType(\'scheduled\')">По расписанию</button>' +
+        '<button class="segment-btn ' + (isPrn?'active':'') + '" onclick="setMedType(\'prn\')">По потребности</button>' +
       '</div>' +
-      '<div class="form-hint">Оставьте «Конец» пустым, чтобы курс был бессрочным.</div>';
+    '</div>';
 
-    periodHtml +=
-      '<label class="form-check-row">' +
-        '<span>С перерывами (цикл)</span>' +
-        '<input type="checkbox" ' + (isCycle?'checked':'') + ' onchange="toggleMedCycle()">' +
-      '</label>';
+  let scheduleHtml = '';
+  if (isPrn) {
+    scheduleHtml =
+      '<div class="form-section">' +
+        '<label class="form-label">Мин. интервал (часов)</label>' +
+        '<input class="form-input" id="f-prn-interval" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Не ограничен" value="' + (med.prnInterval != null ? med.prnInterval : '') + '">' +
+        '<div class="form-hint">Необязательно. Например, 4 — не чаще, чем раз в 4 часа.</div>' +
+      '</div>';
+  } else {
+    const isCourse = !!(s.startDate || s.endDate);
+    const isCycle = !!s.cycle;
 
-    if (isCycle && s.cycle) {
-      periodHtml +=
-        '<div class="form-sub">' +
-          '<div class="form-row-2">' +
-            '<div>' +
-              '<label class="form-label form-label-sm">Пить, дней</label>' +
-              '<input class="form-input" type="number" min="1" id="f-cycle-on" value="' + s.cycle.onDays + '" onchange="captureFormValues()">' +
-            '</div>' +
-            '<div>' +
-              '<label class="form-label form-label-sm">Перерыв, дней</label>' +
-              '<input class="form-input" type="number" min="0" id="f-cycle-off" value="' + (s.cycle.offDays || 0) + '" onchange="captureFormValues()">' +
-            '</div>' +
-          '</div>' +
-          '<div class="form-hint">Цикл начнётся с даты начала приёма. Пример: 7 / 7 = неделю пьём, неделю отдыхаем.</div>' +
+    let periodHtml =
+      '<div class="form-section">' +
+        '<label class="form-label">Период приёма</label>' +
+        '<div class="segment-row">' +
+          '<button class="segment-btn ' + (!isCourse?'active':'') + '" onclick="setMedPeriodType(\'forever\')">Постоянно</button>' +
+          '<button class="segment-btn ' + (isCourse?'active':'') + '" onclick="setMedPeriodType(\'course\')">Курсом</button>' +
         '</div>';
+
+    if (isCourse) {
+      periodHtml +=
+        '<div class="form-row-2">' +
+          '<div>' +
+            '<label class="form-label form-label-sm">Начало</label>' +
+            '<input class="form-input" type="date" id="f-start-date" value="' + (s.startDate || '') + '" onchange="captureFormValues()">' +
+          '</div>' +
+          '<div>' +
+            '<label class="form-label form-label-sm">Конец (необяз.)</label>' +
+            '<input class="form-input" type="date" id="f-end-date" value="' + (s.endDate || '') + '" onchange="captureFormValues()">' +
+          '</div>' +
+        '</div>' +
+        '<div class="form-hint">Оставьте «Конец» пустым, чтобы курс был бессрочным.</div>';
+
+      periodHtml +=
+        '<label class="form-check-row">' +
+          '<span>С перерывами (цикл)</span>' +
+          '<input type="checkbox" ' + (isCycle?'checked':'') + ' onchange="toggleMedCycle()">' +
+        '</label>';
+
+      if (isCycle && s.cycle) {
+        periodHtml +=
+          '<div class="form-sub">' +
+            '<div class="form-row-2">' +
+              '<div>' +
+                '<label class="form-label form-label-sm">Пить, дней</label>' +
+                '<input class="form-input" type="number" min="1" id="f-cycle-on" value="' + s.cycle.onDays + '" onchange="captureFormValues()">' +
+              '</div>' +
+              '<div>' +
+                '<label class="form-label form-label-sm">Перерыв, дней</label>' +
+                '<input class="form-input" type="number" min="0" id="f-cycle-off" value="' + (s.cycle.offDays || 0) + '" onchange="captureFormValues()">' +
+              '</div>' +
+            '</div>' +
+            '<div class="form-hint">Цикл начнётся с даты начала приёма. Пример: 7 / 7 = неделю пьём, неделю отдыхаем.</div>' +
+          '</div>';
+      }
     }
+    periodHtml += '</div>';
+
+    scheduleHtml =
+      '<div class="form-section">' +
+        '<label class="form-label">Дни недели</label>' +
+        '<div class="day-chips">' + daysChips + '</div>' +
+        '<button class="link-btn" onclick="setAllDays()">' + (s.days.length===7 ? 'Снять все' : 'Каждый день') + '</button>' +
+      '</div>' +
+      periodHtml +
+      '<div class="form-section">' +
+        '<label class="form-label">Время приёма</label>' +
+        '<div class="preset-btns">' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\'])">Утро</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'13:00\'])">День</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'20:00\'])">Вечер</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'20:00\'])">2 раза</button>' +
+          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'14:00\',\'20:00\'])">3 раза</button>' +
+        '</div>' +
+        '<div class="time-list">' + timeRows + '</div>' +
+        '<button class="link-btn" onclick="addTime()">+ Добавить время</button>' +
+      '</div>';
   }
-  periodHtml += '</div>';
 
   const archivedReason = isEdit ? getArchivedReason(editingMed) : null;
 
@@ -1922,29 +2398,13 @@ function renderMedModal() {
         '<label class="form-label">Приём пищи</label>' +
         '<div class="preset-btns">' + mealChips + '</div>' +
       '</div>' +
+      typeHtml +
       '<div class="form-section">' +
         '<label class="form-label">Цвет</label>' +
         '<div class="color-picker">' + baseColorBtns + moreBtn + '</div>' +
         colorGrid +
       '</div>' +
-      '<div class="form-section">' +
-        '<label class="form-label">Дни недели</label>' +
-        '<div class="day-chips">' + daysChips + '</div>' +
-        '<button class="link-btn" onclick="setAllDays()">' + (s.days.length===7 ? 'Снять все' : 'Каждый день') + '</button>' +
-      '</div>' +
-      periodHtml +
-      '<div class="form-section">' +
-        '<label class="form-label">Время приёма</label>' +
-        '<div class="preset-btns">' +
-          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\'])">Утро</button>' +
-          '<button class="preset-btn" onclick="applyTimePreset([\'13:00\'])">День</button>' +
-          '<button class="preset-btn" onclick="applyTimePreset([\'20:00\'])">Вечер</button>' +
-          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'20:00\'])">2 раза</button>' +
-          '<button class="preset-btn" onclick="applyTimePreset([\'08:00\',\'14:00\',\'20:00\'])">3 раза</button>' +
-        '</div>' +
-        '<div class="time-list">' + timeRows + '</div>' +
-        '<button class="link-btn" onclick="addTime()">+ Добавить время</button>' +
-      '</div>' +
+      scheduleHtml +
       '<div class="form-section">' +
         '<label class="form-label">Осталось таблеток</label>' +
         '<input class="form-input" id="f-pills" type="number" min="0" inputmode="numeric" placeholder="Не отслеживается" value="' + (med.pillsLeft != null ? med.pillsLeft : '') + '">' +
@@ -1966,7 +2426,7 @@ function renderMedModal() {
 function unarchiveMed(id) {
   const med = state.medications.find(m => m.id === id);
   if (!med) return;
-  if (med.schedule && med.schedule.endDate) delete med.schedule.endDate;
+  if (!med.prn && med.schedule && med.schedule.endDate) delete med.schedule.endDate;
   if (med.pillsLeft != null && med.pillsLeft <= 0) med.pillsLeft = null;
   delete med.pillsEmptyAfter;
   save();
@@ -1982,6 +2442,15 @@ function captureFormValues() {
   const sd = document.getElementById('f-start-date'); if (sd) editingMed.schedule.startDate = sd.value || null;
   const ed = document.getElementById('f-end-date'); if (ed) editingMed.schedule.endDate = ed.value || null;
   const ex = document.getElementById('f-expiry'); if (ex) editingMed.expiry = ex.value || null;
+  const pri = document.getElementById('f-prn-interval');
+  if (pri) {
+    const raw = pri.value.trim().replace(',', '.');
+    if (raw === '') editingMed.prnInterval = null;
+    else {
+      const v = parseFloat(raw);
+      editingMed.prnInterval = (!isNaN(v) && v > 0) ? v : null;
+    }
+  }
   const on = document.getElementById('f-cycle-on');
   const off = document.getElementById('f-cycle-off');
   if (on && off && editingMed.schedule.cycle) {
@@ -1993,6 +2462,19 @@ function captureFormValues() {
   if (editingMed.schedule.cycle && editingMed.schedule.startDate) {
     editingMed.schedule.cycle.start = editingMed.schedule.startDate;
   }
+}
+
+function setMedType(type) {
+  captureFormValues();
+  if (type === 'prn') {
+    editingMed.prn = true;
+  } else {
+    editingMed.prn = false;
+    delete editingMed.prnInterval;
+    if (!editingMed.schedule.days || editingMed.schedule.days.length === 0) editingMed.schedule.days = [0,1,2,3,4,5,6];
+    if (!editingMed.schedule.times || editingMed.schedule.times.length === 0) editingMed.schedule.times = ['08:00'];
+  }
+  renderMedModal();
 }
 
 function setMeal(m) {
@@ -2099,30 +2581,38 @@ function updateTime(i, val) { editingMed.schedule.times[i] = val; }
 function saveMedFromForm() {
   captureFormValues();
   if (!editingMed.name.trim()) { alert('Введите название лекарства'); return; }
-  if (editingMed.schedule.days.length === 0) { alert('Выберите хотя бы один день'); return; }
-  if (editingMed.schedule.times.length === 0) { alert('Добавьте хотя бы одно время'); return; }
 
   const s = editingMed.schedule;
 
-  if (s.startDate && s.endDate && s.startDate > s.endDate) {
-    alert('Дата окончания курса должна быть позже даты начала');
-    return;
-  }
-  if (s.cycle) {
-    if (!s.cycle.onDays || s.cycle.onDays < 1) {
-      alert('В цикле должно быть минимум 1 день приёма');
+  if (editingMed.prn) {
+    s.startDate = null;
+    s.endDate = null;
+    s.cycle = null;
+    if (!s.days || s.days.length === 0) s.days = [0,1,2,3,4,5,6];
+    if (!s.times || s.times.length === 0) s.times = ['08:00'];
+  } else {
+    delete editingMed.prnInterval;
+    if (s.days.length === 0) { alert('Выберите хотя бы один день'); return; }
+    if (s.times.length === 0) { alert('Добавьте хотя бы одно время'); return; }
+    if (s.startDate && s.endDate && s.startDate > s.endDate) {
+      alert('Дата окончания курса должна быть позже даты начала');
       return;
     }
-    if (s.cycle.offDays == null || s.cycle.offDays < 0) {
-      alert('Перерыв не может быть отрицательным');
-      return;
+    if (s.cycle) {
+      if (!s.cycle.onDays || s.cycle.onDays < 1) {
+        alert('В цикле должно быть минимум 1 день приёма');
+        return;
+      }
+      if (s.cycle.offDays == null || s.cycle.offDays < 0) {
+        alert('Перерыв не может быть отрицательным');
+        return;
+      }
+      if (!s.startDate) s.startDate = todayStr();
+      s.cycle.start = s.startDate;
     }
-    if (!s.startDate) s.startDate = todayStr();
-    s.cycle.start = s.startDate;
+    s.times = [...new Set(s.times.filter(t => t))].sort();
+    s.days.sort((a,b) => a-b);
   }
-
-  s.times = [...new Set(s.times.filter(t => t))].sort();
-  s.days.sort((a,b) => a-b);
 
   const pillsInput = document.getElementById('f-pills');
   if (pillsInput) {
@@ -2155,6 +2645,100 @@ function saveMedFromForm() {
 function deleteMed(id) {
   if (!confirm('Удалить это лекарство? Все отметки приёма останутся в истории.')) return;
   state.medications = state.medications.filter(m => m.id !== id);
+  save();
+  closeModal();
+  render();
+}
+
+// ============ DIARY MODAL ============
+function openDiaryModal(dateStr) {
+  const entry = (state.diary && state.diary[dateStr]) || {};
+  _diaryMood = entry.mood || null;
+  const moodBtns = MOOD_EMOJIS.map((emo, i) =>
+    '<button type="button" class="mood-btn ' + (_diaryMood === i + 1 ? 'active' : '') + '" data-mood="' + (i + 1) + '" onclick="setDiaryMood(' + (i + 1) + ')">' + emo + '</button>'
+  ).join('');
+  const hasEntry = Object.keys(entry).length > 0;
+
+  document.getElementById('modal').innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<button class="modal-cancel" onclick="closeModal()">Отмена</button>' +
+      '<div class="modal-title">Дневник · ' + formatShortDate(dateStr) + '</div>' +
+      '<button class="modal-save" onclick="saveDiaryModal(\'' + dateStr + '\')">Сохранить</button>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="form-section">' +
+        '<label class="form-label">Самочувствие</label>' +
+        '<div class="mood-picker">' + moodBtns + '</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Давление</label>' +
+        '<div class="form-row-2">' +
+          '<input class="form-input" id="d-sys" type="number" inputmode="numeric" placeholder="Верхнее" value="' + (entry.systolic || '') + '">' +
+          '<input class="form-input" id="d-dia" type="number" inputmode="numeric" placeholder="Нижнее" value="' + (entry.diastolic || '') + '">' +
+        '</div>' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Пульс</label>' +
+        '<input class="form-input" id="d-pulse" type="number" inputmode="numeric" placeholder="Ударов в минуту" value="' + (entry.pulse || '') + '">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Температура</label>' +
+        '<input class="form-input" id="d-temp" type="number" step="0.1" inputmode="decimal" placeholder="36.6" value="' + (entry.temp != null ? entry.temp : '') + '">' +
+      '</div>' +
+      '<div class="form-section">' +
+        '<label class="form-label">Заметка</label>' +
+        '<textarea class="form-input form-textarea" id="d-note" placeholder="Что-то ещё?">' + escapeHtml(entry.note || '') + '</textarea>' +
+      '</div>' +
+      (hasEntry ? '<button class="delete-btn" onclick="clearDiary(\'' + dateStr + '\')">Очистить запись</button>' : '') +
+    '</div>';
+  openModal();
+}
+
+function setDiaryMood(n) {
+  _diaryMood = (_diaryMood === n) ? null : n;
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.mood, 10) === _diaryMood);
+  });
+}
+
+function saveDiaryModal(dateStr) {
+  const noteEl = document.getElementById('d-note');
+  const sysEl = document.getElementById('d-sys');
+  const diaEl = document.getElementById('d-dia');
+  const pulseEl = document.getElementById('d-pulse');
+  const tempEl = document.getElementById('d-temp');
+
+  const obj = {};
+  if (_diaryMood) obj.mood = _diaryMood;
+  const note = noteEl ? noteEl.value.trim() : '';
+  if (note) obj.note = note;
+  const sysRaw = sysEl ? sysEl.value.trim() : '';
+  const diaRaw = diaEl ? diaEl.value.trim() : '';
+  const sys = sysRaw ? parseInt(sysRaw, 10) : null;
+  const dia = diaRaw ? parseInt(diaRaw, 10) : null;
+  if (sys != null && !isNaN(sys)) obj.systolic = sys;
+  if (dia != null && !isNaN(dia)) obj.diastolic = dia;
+  const pulseRaw = pulseEl ? pulseEl.value.trim() : '';
+  const pulse = pulseRaw ? parseInt(pulseRaw, 10) : null;
+  if (pulse != null && !isNaN(pulse)) obj.pulse = pulse;
+  const tempRaw = tempEl ? tempEl.value.trim().replace(',', '.') : '';
+  const temp = tempRaw ? parseFloat(tempRaw) : null;
+  if (temp != null && !isNaN(temp)) obj.temp = temp;
+
+  if (Object.keys(obj).length === 0) {
+    if (state.diary) delete state.diary[dateStr];
+  } else {
+    if (!state.diary) state.diary = {};
+    state.diary[dateStr] = obj;
+  }
+  save();
+  closeModal();
+  render();
+}
+
+function clearDiary(dateStr) {
+  if (state.diary) delete state.diary[dateStr];
   save();
   closeModal();
   render();
@@ -2295,6 +2879,17 @@ function exportCSV() {
       rows.push([dateStr, dose.time, dose.med.name, dose.med.dosage || '', dose.taken ? 'Да' : 'Нет']);
     }
   }
+
+  const prnDates = Object.keys(state.prnIntakes || {}).sort();
+  for (const dateStr of prnDates) {
+    const arr = getPrnIntakesForDate(dateStr);
+    for (const entry of arr) {
+      const med = state.medications.find(m => m.id === entry.medId);
+      if (!med) continue;
+      rows.push([dateStr, entry.time, med.name, med.dosage || '', 'Да (по потребности)']);
+    }
+  }
+
   const csv = rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -2314,7 +2909,13 @@ function importData(input) {
       const data = JSON.parse(e.target.result);
       if (!Array.isArray(data.medications) || typeof data.intakes !== 'object')
         throw new Error('bad format');
-      state = { medications: data.medications, intakes: data.intakes, settings: data.settings || {} };
+      state = {
+        medications: data.medications,
+        intakes: data.intakes,
+        prnIntakes: data.prnIntakes || {},
+        diary: data.diary || {},
+        settings: data.settings || {}
+      };
       save();
       applyTheme();
       render();
@@ -2330,7 +2931,7 @@ function importData(input) {
 function resetAll() {
   if (!confirm('Удалить ВСЕ данные? Это нельзя отменить. Рекомендуем сначала сделать экспорт.')) return;
   if (!confirm('Точно удалить? Последний шанс.')) return;
-  state = { medications: [], intakes: {}, settings: {} };
+  state = { medications: [], intakes: {}, prnIntakes: {}, diary: {}, settings: {} };
   save();
   applyTheme();
   currentTab = 'today';
