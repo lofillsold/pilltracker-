@@ -1,4 +1,4 @@
-const CACHE = 'medtracker-v5';
+const CACHE = 'medtracker-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './favicon.svg'];
 
 self.addEventListener('install', e => {
